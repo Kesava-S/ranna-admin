@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, createContext, useContext } from "react"
+import { useState, useEffect, createContext, useContext } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
@@ -310,10 +310,15 @@ export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: 
   const { user, signOut } = useAuth()
   const pathname = usePathname()
 
-  // One open label per depth — accordion behaviour across all levels
+  // One open label per depth — accordion behaviour across all levels.
+  // Syncs with pathname so navigating to an unrelated page closes open sections.
   const [openKeys, setOpenKeys] = useState<Record<number, string>>(
     () => buildInitialOpenKeys(NAV, pathname)
   )
+
+  useEffect(() => {
+    setOpenKeys(buildInitialOpenKeys(NAV, pathname))
+  }, [pathname])
 
   const accordion: AccordionCtx = {
     isOpen: (depth, label) => openKeys[depth] === label,
