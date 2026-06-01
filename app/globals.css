@@ -1,55 +1,49 @@
 @import "tailwindcss";
 
-/* ── London Restaurant Theme ───────────────────────────────────────────────
-   Inspired by classic London dining establishments — The Ivy, Rules,
-   Brasserie Zédel. Palette: deep claret primary, aged ivory surfaces,
-   warm gold accents, parchment borders. No cold blues or pure whites.
+/* ── London Restaurant Theme — Bottle Green & Champagne ────────────────────
+   Inspired by The Ivy, Rules, and classic London dining establishments.
+   Palette: deep bottle green primary, aged ivory surfaces, warm champagne
+   accents, parchment borders. One warm family — no clashing hues.
    ──────────────────────────────────────────────────────────────────────── */
 @layer base {
   :root {
     /* Aged ivory / warm parchment background */
-    --background:         42 28% 96%;
-    --foreground:         24 20% 11%;
+    --background:         43 25% 96%;
+    --foreground:         160 18% 9%;
 
-    /* Card: warm ivory — slightly lighter than background */
-    --card:               42 30% 98%;
-    --card-foreground:    24 20% 11%;
+    /* Card: warm ivory */
+    --card:               43 22% 98%;
+    --card-foreground:    160 18% 9%;
 
-    --popover:            42 30% 98%;
-    --popover-foreground: 24 20% 11%;
+    --popover:            43 22% 98%;
+    --popover-foreground: 160 18% 9%;
 
-    /* Primary: deep claret / Burgundy wine */
-    --primary:            352 58% 26%;
-    --primary-foreground: 42 35% 97%;
+    /* Primary: deep bottle green — The Ivy signature */
+    --primary:            158 42% 20%;
+    --primary-foreground: 43 30% 96%;
 
-    /* Secondary: warm stone / taupe */
-    --secondary:          36 18% 89%;
-    --secondary-foreground: 24 18% 22%;
+    /* Secondary: soft sage stone */
+    --secondary:          145 12% 90%;
+    --secondary-foreground: 158 18% 22%;
 
-    /* Muted: soft parchment */
-    --muted:              40 16% 91%;
-    --muted-foreground:   24 10% 48%;
+    /* Muted: parchment with a breath of green */
+    --muted:              140 10% 92%;
+    --muted-foreground:   160 8% 46%;
 
-    /* Accent: aged gold */
-    --accent:             38 68% 90%;
-    --accent-foreground:  32 55% 24%;
+    /* Accent: warm champagne / antique gold */
+    --accent:             42 45% 86%;
+    --accent-foreground:  30 38% 22%;
 
-    /* Destructive: warm crimson */
-    --destructive:        5 68% 48%;
-    --destructive-foreground: 42 35% 97%;
+    /* Destructive: warm deep red */
+    --destructive:        4 65% 44%;
+    --destructive-foreground: 43 30% 96%;
 
-    /* Borders: warm parchment edge */
-    --border:             38 16% 84%;
-    --input:              38 16% 84%;
-    --ring:               352 58% 26%;
+    /* Borders: warm sage-grey edge */
+    --border:             140 10% 85%;
+    --input:              140 10% 85%;
+    --ring:               158 42% 20%;
 
     --radius: 0.5rem;
-
-    /* Success / warning semantic tokens */
-    --success:            145 40% 36%;
-    --success-foreground: 0 0% 98%;
-    --warning:            38 88% 48%;
-    --warning-foreground: 24 20% 11%;
   }
 }
 
@@ -62,14 +56,14 @@
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
     font-family: var(--font-dm-sans), "Segoe UI", system-ui, sans-serif;
-    font-size: 0.9375rem;        /* 15px — slightly larger for readability */
+    font-size: 0.9375rem;
     line-height: 1.65;
     letter-spacing: 0.005em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Elegant serif headings — Playfair Display for that London dining feel */
+  /* Playfair Display for elegant headings */
   h1, h2, h3 {
     font-family: var(--font-playfair), "Georgia", serif;
     letter-spacing: -0.015em;
@@ -85,22 +79,21 @@
     color: hsl(var(--foreground));
   }
 
-  /* Smooth focus ring in brand colour */
   *:focus-visible {
     outline: 2px solid hsl(var(--ring));
     outline-offset: 2px;
   }
 
-  /* Selection colour — warm gold */
+  /* Selection: warm champagne tint */
   ::selection {
-    background-color: hsl(38 68% 82%);
-    color: hsl(24 20% 11%);
+    background-color: hsl(42 45% 80%);
+    color: hsl(160 18% 9%);
   }
 
-  /* Smooth scrollbar */
+  /* Refined scrollbar */
   ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-track { background: hsl(var(--muted)); }
-  ::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb { background: hsl(140 10% 72%); border-radius: 3px; }
   ::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground)); }
 }
 
@@ -137,10 +130,4 @@
   letter-spacing: -0.02em;
 }
 
-/* ── Card refinement: soft shadow instead of harsh border ───────────────── */
-.card-elevated {
-  box-shadow: 0 1px 3px hsl(24 20% 11% / 0.06), 0 1px 2px hsl(24 20% 11% / 0.04);
-}
-
-/* ── Sidebar stays dark charcoal regardless of theme ────────────────────── */
-/* (background set inline in Sidebar.tsx as bg-[#0f1117]) */
+/* ── Sidebar stays dark charcoal — set inline in Sidebar.tsx ────────────── */

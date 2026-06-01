@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, createContext, useContext } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
@@ -142,6 +142,42 @@ const NAV: NavItem[] = [
   },
 ]
 
+// ── Accordion context ─────────────────────────────────────────────────────
+// Tracks one open label per depth level so opening a sibling auto-closes
+// the currently open one at the same depth.
+interface AccordionCtx {
+  isOpen: (depth: number, label: string) => boolean
+  toggle: (depth: number, label: string) => void
+}
+
+const AccordionContext = createContext<AccordionCtx>({
+  isOpen: () => false,
+  toggle: () => {},
+})
+
+function isChildActive(item: NavItem, pathname: string): boolean {
+  if (item.href) return pathname.startsWith(item.href.split("?")[0])
+  return item.children?.some(c => isChildActive(c, pathname)) ?? false
+}
+
+// Walk the tree on mount to pre-open whichever ancestors contain the active route
+function buildInitialOpenKeys(
+  items: NavItem[],
+  pathname: string,
+  depth = 0,
+  acc: Record<number, string> = {},
+): Record<number, string> {
+  for (const item of items) {
+    if (item.children && item.children.some(c => isChildActive(c, pathname))) {
+      acc[depth] = item.label
+      buildInitialOpenKeys(item.children, pathname, depth + 1, acc)
+      break
+    }
+  }
+  return acc
+}
+
+// ── NavItemRow ────────────────────────────────────────────────────────────
 function NavItemRow({
   item,
   depth = 0,
@@ -154,19 +190,14 @@ function NavItemRow({
   onClose?: () => void
 }) {
   const pathname = usePathname()
+  const { isOpen, toggle } = useContext(AccordionContext)
 
-  const isChildActive = (n: NavItem): boolean => {
-    if (n.href) return pathname.startsWith(n.href.split("?")[0])
-    return n.children?.some(isChildActive) ?? false
-  }
-
-  const [open, setOpen] = useState(() => isChildActive(item))
-
-  const isActive = item.href ? pathname.startsWith(item.href.split("?")[0]) : false
+  const active = item.href ? pathname.startsWith(item.href.split("?")[0]) : false
+  const anyChildActive = isChildActive(item, pathname)
   const hasChildren = !!item.children?.length
+  const open = isOpen(depth, item.label)
   const Icon = item.icon
 
-  // Padding by depth
   const pl = collapsed
     ? "px-2"
     : depth === 0
@@ -176,32 +207,30 @@ function NavItemRow({
     : "pl-[3rem] pr-3"
 
   if (hasChildren) {
-    const anyChildActive = isChildActive(item)
     return (
       <div>
         <button
-          onClick={() => setOpen(o => !o)}
+          onClick={() => toggle(depth, item.label)}
           title={collapsed ? item.label : undefined}
           className={cn(
             "w-full flex items-center gap-2.5 py-2 rounded-lg text-[0.8125rem] font-medium transition-all duration-150 group",
             pl,
             anyChildActive && !open
-              ? "text-white bg-slate-800"
+              ? "text-white bg-slate-800/80"
               : open
               ? "text-white"
-              : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/70",
+              : "text-slate-400 hover:text-white hover:bg-slate-800/60",
           )}
         >
           {Icon && depth === 0 && (
             <Icon className={cn("h-4 w-4 shrink-0 transition-colors",
-              anyChildActive || open ? "text-primary" : "text-slate-500 group-hover:text-slate-300"
+              anyChildActive || open ? "text-emerald-300" : "text-slate-500 group-hover:text-slate-300"
             )} />
           )}
           {!Icon && depth === 0 && <span className="w-4 shrink-0" />}
-          {/* depth 1 indent bar */}
           {depth === 1 && (
             <span className={cn("h-4 w-px shrink-0 -ml-1 rounded-full",
-              anyChildActive || open ? "bg-primary" : "bg-slate-600"
+              anyChildActive || open ? "bg-emerald-500/50" : "bg-slate-700"
             )} />
           )}
           {!collapsed && (
@@ -241,35 +270,35 @@ function NavItemRow({
       className={cn(
         "flex items-center gap-2.5 py-[0.4375rem] rounded-lg text-[0.8125rem] transition-all duration-150 group",
         pl,
-        isActive
-          ? "bg-primary/20 text-primary font-semibold border border-primary/30"
-          : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/70 font-medium",
+        active
+          ? "bg-white/10 text-white font-semibold border border-white/12"
+          : "text-slate-400 hover:text-white hover:bg-slate-800/60 font-medium",
       )}
     >
       {Icon && depth === 0 && (
         <Icon className={cn("h-4 w-4 shrink-0",
-          isActive ? "text-primary" : "text-slate-500 group-hover:text-slate-300"
+          active ? "text-emerald-300" : "text-slate-500 group-hover:text-slate-300"
         )} />
       )}
-      {/* Depth indent dots */}
       {depth === 1 && !collapsed && (
-        <span className={cn("h-1 w-1 rounded-full shrink-0",
-          isActive ? "bg-primary" : "bg-slate-600"
+        <span className={cn("h-1.5 w-1.5 rounded-full shrink-0",
+          active ? "bg-emerald-400" : "bg-slate-600"
         )} />
       )}
       {depth === 2 && !collapsed && (
-        <span className={cn("h-1 w-1 rounded-full shrink-0 opacity-60",
-          isActive ? "bg-primary" : "bg-slate-700"
+        <span className={cn("h-1 w-1 rounded-full shrink-0",
+          active ? "bg-emerald-400/75" : "bg-slate-700"
         )} />
       )}
       {!collapsed && <span className="truncate">{item.label}</span>}
       {collapsed && depth === 0 && Icon && (
-        <Icon className={cn("h-4 w-4", isActive ? "text-primary" : "text-slate-400")} />
+        <Icon className={cn("h-4 w-4", active ? "text-emerald-300" : "text-slate-400")} />
       )}
     </Link>
   )
 }
 
+// ── Sidebar ───────────────────────────────────────────────────────────────
 interface SidebarProps {
   collapsed: boolean
   setCollapsed: (v: boolean) => void
@@ -279,11 +308,33 @@ interface SidebarProps {
 
 export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: SidebarProps) {
   const { user, signOut } = useAuth()
+  const pathname = usePathname()
+
+  // One open label per depth — accordion behaviour across all levels
+  const [openKeys, setOpenKeys] = useState<Record<number, string>>(
+    () => buildInitialOpenKeys(NAV, pathname)
+  )
+
+  const accordion: AccordionCtx = {
+    isOpen: (depth, label) => openKeys[depth] === label,
+    toggle: (depth, label) => {
+      setOpenKeys(prev => {
+        const alreadyOpen = prev[depth] === label
+        // Keep depths shallower than this level; clear this depth and below
+        const next: Record<number, string> = {}
+        for (const [d, l] of Object.entries(prev)) {
+          if (Number(d) < depth) next[Number(d)] = l
+        }
+        if (!alreadyOpen) next[depth] = label
+        return next
+      })
+    },
+  }
 
   const roleColor: Record<string, string> = {
-    admin:   "bg-rose-800/25 text-rose-300",
-    manager: "bg-amber-600/20 text-amber-300",
-    staff:   "bg-emerald-700/20 text-emerald-300",
+    admin:   "bg-emerald-500/20 text-emerald-200",
+    manager: "bg-emerald-700/20 text-emerald-400",
+    staff:   "bg-slate-500/20 text-slate-300",
   }
 
   const inner = (isMobile = false) => (
@@ -325,28 +376,29 @@ export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: 
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-0.5
-        [&::-webkit-scrollbar]:w-1
-        [&::-webkit-scrollbar-track]:bg-transparent
-        [&::-webkit-scrollbar-thumb]:bg-slate-700
-        [&::-webkit-scrollbar-thumb]:rounded-full">
-        {NAV.map((item, i) => {
-          // Divider before Finance
-          const showDivider = item.label === "Finance"
-          return (
-            <div key={item.label}>
-              {showDivider && (
-                <div className={cn("border-t border-slate-800 my-2", collapsed && !isMobile && "mx-1")} />
-              )}
-              <NavItemRow
-                item={item}
-                collapsed={!isMobile && collapsed}
-                onClose={isMobile ? () => setMobileOpen(false) : undefined}
-              />
-            </div>
-          )
-        })}
-      </nav>
+      <AccordionContext.Provider value={accordion}>
+        <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-0.5
+          [&::-webkit-scrollbar]:w-1
+          [&::-webkit-scrollbar-track]:bg-transparent
+          [&::-webkit-scrollbar-thumb]:bg-slate-700
+          [&::-webkit-scrollbar-thumb]:rounded-full">
+          {NAV.map((item) => {
+            const showDivider = item.label === "Finance"
+            return (
+              <div key={item.label}>
+                {showDivider && (
+                  <div className={cn("border-t border-slate-800 my-2", collapsed && !isMobile && "mx-1")} />
+                )}
+                <NavItemRow
+                  item={item}
+                  collapsed={!isMobile && collapsed}
+                  onClose={isMobile ? () => setMobileOpen(false) : undefined}
+                />
+              </div>
+            )
+          })}
+        </nav>
+      </AccordionContext.Provider>
 
       {/* User footer */}
       <div className="border-t border-slate-800 shrink-0">

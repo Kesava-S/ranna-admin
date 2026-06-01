@@ -19,29 +19,28 @@ import { StatusBadge } from "@/components/shared/StatusBadge"
 import { BRANCHES, TRAINING_MODULES } from "@/lib/mock-data"
 import { formatDateTime, getExpiryStatus, todayISO } from "@/lib/utils"
 
-// ── Chart palette (warm burgundy + gold tones) ────────────────────────────
+// ── Chart palette (bottle green family — cohesive warm tones) ────────────
 const C = {
-  burgundy:  "hsl(350,65%,32%)",
-  gold:      "hsl(38,72%,52%)",
-  sage:      "hsl(155,30%,42%)",
-  slate:     "hsl(215,20%,65%)",
-  amber:     "hsl(38,90%,56%)",
-  rose:      "hsl(350,55%,62%)",
-  muted:     "hsl(36,12%,88%)",
+  green:     "hsl(158,42%,20%)",   // deep bottle green — primary
+  greenMid:  "hsl(158,35%,38%)",   // mid green
+  greenLight:"hsl(158,28%,58%)",   // light sage green
+  stone:     "hsl(140,10%,68%)",   // warm stone grey
+  champagne: "hsl(42,38%,68%)",    // antique champagne
+  parchment: "hsl(43,22%,88%)",    // parchment / muted fill
 }
 
-const PIE_COLORS = [C.burgundy, C.sage, C.gold, C.rose, C.slate]
+const PIE_COLORS = [C.green, C.greenMid, C.greenLight, C.champagne, C.stone]
 
 // Tooltip shared style
 const TooltipStyle = {
   contentStyle: {
-    background: "#fff",
-    border: "1px solid hsl(36,12%,88%)",
+    background: "hsl(43,22%,98%)",
+    border: "1px solid hsl(140,10%,85%)",
     borderRadius: "0.5rem",
     fontSize: "0.75rem",
-    boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
+    boxShadow: "0 4px 12px rgba(0,0,0,0.07)",
   },
-  labelStyle: { fontWeight: 600, color: "hsl(20,14%,12%)", marginBottom: 2 },
+  labelStyle: { fontWeight: 600, color: "hsl(160,18%,9%)", marginBottom: 2 },
 }
 
 export default function DashboardPage() {
@@ -101,9 +100,9 @@ export default function DashboardPage() {
     const expiring = visibleDocs.filter(d => getExpiryStatus(d.expiry_date) === "expiring").length
     const expired2 = visibleDocs.filter(d => getExpiryStatus(d.expiry_date) === "expired").length
     return [
-      { name: "Valid",          value: valid,    color: C.sage    },
-      { name: "Expiring Soon",  value: expiring, color: C.amber   },
-      { name: "Expired",        value: expired2, color: C.rose    },
+      { name: "Valid",          value: valid,    color: C.green      },
+      { name: "Expiring Soon",  value: expiring, color: C.champagne  },
+      { name: "Expired",        value: expired2, color: C.stone      },
     ].filter(d => d.value > 0)
   }, [visibleDocs])
 
@@ -212,15 +211,15 @@ export default function DashboardPage() {
               <AreaChart data={logTrendData} margin={{ top: 4, right: 4, left: -24, bottom: 0 }}>
                 <defs>
                   <linearGradient id="logGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%"  stopColor={C.burgundy} stopOpacity={0.18} />
-                    <stop offset="95%" stopColor={C.burgundy} stopOpacity={0}    />
+                    <stop offset="5%"  stopColor={C.green} stopOpacity={0.20} />
+                    <stop offset="95%" stopColor={C.green} stopOpacity={0}    />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke={C.muted} vertical={false} />
-                <XAxis dataKey="date" tick={{ fontSize: 11, fill: "hsl(20,8%,50%)" }} axisLine={false} tickLine={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke={C.parchment} vertical={false} />
+                <XAxis dataKey="date" tick={{ fontSize: 11, fill: "hsl(160,8%,48%)" }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 11, fill: "hsl(20,8%,50%)" }} axisLine={false} tickLine={false} allowDecimals={false} />
                 <Tooltip {...TooltipStyle} />
-                <Area type="monotone" dataKey="Submissions" stroke={C.burgundy} strokeWidth={2} fill="url(#logGrad)" dot={{ fill: C.burgundy, r: 3 }} activeDot={{ r: 5 }} />
+                <Area type="monotone" dataKey="Submissions" stroke={C.green} strokeWidth={2} fill="url(#logGrad)" dot={{ fill: C.green, r: 3 }} activeDot={{ r: 5 }} />
               </AreaChart>
             </ResponsiveContainer>
           </CardContent>
@@ -276,13 +275,13 @@ export default function DashboardPage() {
           <CardContent>
             <ResponsiveContainer width="100%" height={200}>
               <BarChart data={ordersByBranch} margin={{ top: 4, right: 4, left: -24, bottom: 0 }} barSize={14}>
-                <CartesianGrid strokeDasharray="3 3" stroke={C.muted} vertical={false} />
-                <XAxis dataKey="branch" tick={{ fontSize: 10, fill: "hsl(20,8%,50%)" }} axisLine={false} tickLine={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke={C.parchment} vertical={false} />
+                <XAxis dataKey="branch" tick={{ fontSize: 10, fill: "hsl(160,8%,48%)" }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 11, fill: "hsl(20,8%,50%)" }} axisLine={false} tickLine={false} allowDecimals={false} />
                 <Tooltip {...TooltipStyle} />
                 <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11 }} />
-                <Bar dataKey="Pending" fill={C.amber}   radius={[3,3,0,0]} />
-                <Bar dataKey="Sent"    fill={C.sage}    radius={[3,3,0,0]} />
+                <Bar dataKey="Pending" fill={C.greenLight} radius={[3,3,0,0]} />
+                <Bar dataKey="Sent"    fill={C.green}     radius={[3,3,0,0]} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -299,11 +298,11 @@ export default function DashboardPage() {
           <CardContent>
             <ResponsiveContainer width="100%" height={200}>
               <BarChart data={trainingByBranch} margin={{ top: 4, right: 4, left: -24, bottom: 0 }} barSize={18}>
-                <CartesianGrid strokeDasharray="3 3" stroke={C.muted} vertical={false} />
-                <XAxis dataKey="branch" tick={{ fontSize: 10, fill: "hsl(20,8%,50%)" }} axisLine={false} tickLine={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke={C.parchment} vertical={false} />
+                <XAxis dataKey="branch" tick={{ fontSize: 10, fill: "hsl(160,8%,48%)" }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 11, fill: "hsl(20,8%,50%)" }} axisLine={false} tickLine={false} domain={[0,100]} unit="%" />
                 <Tooltip {...TooltipStyle} formatter={(v) => [`${v}%`, "Completion"]} />
-                <Bar dataKey="Completion %" fill={C.burgundy} radius={[3,3,0,0]} />
+                <Bar dataKey="Completion %" fill={C.green} radius={[3,3,0,0]} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
