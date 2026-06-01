@@ -281,9 +281,9 @@ export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: 
   const { user, signOut } = useAuth()
 
   const roleColor: Record<string, string> = {
-    admin:   "bg-violet-500/20 text-violet-300",
-    manager: "bg-blue-500/20 text-blue-300",
-    staff:   "bg-emerald-500/20 text-emerald-300",
+    admin:   "bg-rose-800/25 text-rose-300",
+    manager: "bg-amber-600/20 text-amber-300",
+    staff:   "bg-emerald-700/20 text-emerald-300",
   }
 
   const inner = (isMobile = false) => (

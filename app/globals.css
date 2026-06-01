@@ -1,49 +1,55 @@
 @import "tailwindcss";
 
+/* ── London Restaurant Theme ───────────────────────────────────────────────
+   Inspired by classic London dining establishments — The Ivy, Rules,
+   Brasserie Zédel. Palette: deep claret primary, aged ivory surfaces,
+   warm gold accents, parchment borders. No cold blues or pure whites.
+   ──────────────────────────────────────────────────────────────────────── */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
-  }
+    /* Aged ivory / warm parchment background */
+    --background:         42 28% 96%;
+    --foreground:         24 20% 11%;
 
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
+    /* Card: warm ivory — slightly lighter than background */
+    --card:               42 30% 98%;
+    --card-foreground:    24 20% 11%;
+
+    --popover:            42 30% 98%;
+    --popover-foreground: 24 20% 11%;
+
+    /* Primary: deep claret / Burgundy wine */
+    --primary:            352 58% 26%;
+    --primary-foreground: 42 35% 97%;
+
+    /* Secondary: warm stone / taupe */
+    --secondary:          36 18% 89%;
+    --secondary-foreground: 24 18% 22%;
+
+    /* Muted: soft parchment */
+    --muted:              40 16% 91%;
+    --muted-foreground:   24 10% 48%;
+
+    /* Accent: aged gold */
+    --accent:             38 68% 90%;
+    --accent-foreground:  32 55% 24%;
+
+    /* Destructive: warm crimson */
+    --destructive:        5 68% 48%;
+    --destructive-foreground: 42 35% 97%;
+
+    /* Borders: warm parchment edge */
+    --border:             38 16% 84%;
+    --input:              38 16% 84%;
+    --ring:               352 58% 26%;
+
+    --radius: 0.5rem;
+
+    /* Success / warning semantic tokens */
+    --success:            145 40% 36%;
+    --success-foreground: 0 0% 98%;
+    --warning:            38 88% 48%;
+    --warning-foreground: 24 20% 11%;
   }
 }
 
@@ -51,34 +57,90 @@
   * {
     border-color: hsl(var(--border));
   }
+
   body {
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: var(--font-dm-sans), "Segoe UI", system-ui, sans-serif;
+    font-size: 0.9375rem;        /* 15px — slightly larger for readability */
+    line-height: 1.65;
+    letter-spacing: 0.005em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
+
+  /* Elegant serif headings — Playfair Display for that London dining feel */
+  h1, h2, h3 {
+    font-family: var(--font-playfair), "Georgia", serif;
+    letter-spacing: -0.015em;
+    font-weight: 600;
+    line-height: 1.25;
+    color: hsl(var(--foreground));
+  }
+
+  h4, h5, h6 {
+    font-family: var(--font-dm-sans), system-ui, sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: hsl(var(--foreground));
+  }
+
+  /* Smooth focus ring in brand colour */
+  *:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  /* Selection colour — warm gold */
+  ::selection {
+    background-color: hsl(38 68% 82%);
+    color: hsl(24 20% 11%);
+  }
+
+  /* Smooth scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: hsl(var(--muted)); }
+  ::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground)); }
 }
 
 @theme inline {
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
-  --color-card: hsl(var(--card));
-  --color-card-foreground: hsl(var(--card-foreground));
-  --color-popover: hsl(var(--popover));
-  --color-popover-foreground: hsl(var(--popover-foreground));
-  --color-primary: hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
-  --color-secondary: hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
-  --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground));
-  --color-accent: hsl(var(--accent));
-  --color-accent-foreground: hsl(var(--accent-foreground));
-  --color-destructive: hsl(var(--destructive));
+  --color-background:          hsl(var(--background));
+  --color-foreground:          hsl(var(--foreground));
+  --color-card:                hsl(var(--card));
+  --color-card-foreground:     hsl(var(--card-foreground));
+  --color-popover:             hsl(var(--popover));
+  --color-popover-foreground:  hsl(var(--popover-foreground));
+  --color-primary:             hsl(var(--primary));
+  --color-primary-foreground:  hsl(var(--primary-foreground));
+  --color-secondary:           hsl(var(--secondary));
+  --color-secondary-foreground:hsl(var(--secondary-foreground));
+  --color-muted:               hsl(var(--muted));
+  --color-muted-foreground:    hsl(var(--muted-foreground));
+  --color-accent:              hsl(var(--accent));
+  --color-accent-foreground:   hsl(var(--accent-foreground));
+  --color-destructive:         hsl(var(--destructive));
   --color-destructive-foreground: hsl(var(--destructive-foreground));
-  --color-border: hsl(var(--border));
-  --color-input: hsl(var(--input));
-  --color-ring: hsl(var(--ring));
-  --radius: 0.5rem;
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-border:              hsl(var(--border));
+  --color-input:               hsl(var(--input));
+  --color-ring:                hsl(var(--ring));
+  --radius:                    0.5rem;
+  --font-sans:                 var(--font-dm-sans), system-ui, sans-serif;
+  --font-serif:                var(--font-playfair), "Georgia", serif;
+  --font-mono:                 var(--font-dm-mono), "Courier New", monospace;
 }
+
+/* ── Page header titles use Playfair ────────────────────────────────────── */
+.page-title {
+  font-family: var(--font-playfair), "Georgia", serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* ── Card refinement: soft shadow instead of harsh border ───────────────── */
+.card-elevated {
+  box-shadow: 0 1px 3px hsl(24 20% 11% / 0.06), 0 1px 2px hsl(24 20% 11% / 0.04);
+}
+
+/* ── Sidebar stays dark charcoal regardless of theme ────────────────────── */
+/* (background set inline in Sidebar.tsx as bg-[#0f1117]) */
