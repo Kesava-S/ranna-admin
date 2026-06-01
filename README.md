@@ -1,36 +1,175 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ranna Admin — Restaurant Management Portal
 
-## Getting Started
+A full-stack multi-branch restaurant admin panel for **Ranna Restaurant Group** (5 London branches).
 
-First, run the development server:
+Built with **Next.js 14 App Router**, **Supabase**, **Tailwind CSS**, and **shadcn/ui**.
+
+---
+
+## Features
+
+| Module | Description |
+|---|---|
+| **Auth** | Email/password login via Supabase Auth with 3 roles: Admin, Manager, Staff |
+| **Dashboard** | Summary cards, branch overview table (admin), recent activity |
+| **Document Vault** | Upload PDFs to Supabase Storage, tag by category, expiry tracking |
+| **Compliance Tracker** | Traffic light status, mark as reviewed, add notes |
+| **Digital Log Forms** | 10 form types: temperature logs, checklists, EOD reports, etc. |
+| **Stock & Orders** | Supplier management, WhatsApp/email order sending, scheduling |
+| **HR & Onboarding** | Staff profiles, 10 HR forms, form status tracking |
+| **Training Centre** | Video-based modules, completion tracking, manager overview |
+| **Visitor Log** | Sign-in/out with time tracking, daily date filter |
+| **Store Display** | Monthly checklist of 30+ required posters/signage |
+| **Notifications** | Real-time bell notifications, daily cron job alerts |
+| **Settings** | User management, branch overview (admin only) |
+
+---
+
+## Setup
+
+### 1. Clone & Install
+
+```bash
+git clone <repo>
+cd ranna-admin
+npm install
+```
+
+### 2. Supabase Setup
+
+1. Create a new project at [supabase.com](https://supabase.com)
+2. Run `supabase/schema.sql` in the Supabase SQL Editor
+3. Run `supabase/seed.sql` to populate branches, store display items, and training modules
+4. Create storage buckets in the Supabase Dashboard:
+   - `documents` (private)
+   - `staff-documents` (private)
+   - `visitor-docs` (private)
+   - `store-display-photos` (private)
+5. Add storage policies (see comments at bottom of `schema.sql`)
+
+### 3. Environment Variables
+
+Copy `.env.local.example` to `.env.local` and fill in your values:
+
+```bash
+cp .env.local.example .env.local
+```
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+CRON_SECRET=your-random-secret
+```
+
+### 4. Create Test Users
+
+In Supabase Dashboard → Authentication → Users, create:
+
+| Email | Password | Role |
+|---|---|---|
+| admin@ranna.co.uk | Admin1234! | admin |
+| manager@ranna.co.uk | Manager1234! | manager |
+| staff@ranna.co.uk | Staff1234! | staff |
+
+Then run this SQL to create their profiles (replace UUIDs with actual auth user IDs):
+
+```sql
+INSERT INTO users (id, name, email, role, branch_id) VALUES
+  ('<admin-auth-id>', 'Alex Admin', 'admin@ranna.co.uk', 'admin', NULL),
+  ('<manager-auth-id>', 'Maya Manager', 'manager@ranna.co.uk', 'manager', 'b1000000-0000-0000-0000-000000000001'),
+  ('<staff-auth-id>', 'Sam Staff', 'staff@ranna.co.uk', 'staff', 'b1000000-0000-0000-0000-000000000001');
+```
+
+### 5. Run Development Server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deploy to Vercel
 
-## Learn More
+1. Push to GitHub
+2. Import repo in [Vercel Dashboard](https://vercel.com/new)
+3. Add all environment variables from `.env.local`
+4. Add `CRON_SECRET` environment variable
+5. Deploy!
 
-To learn more about Next.js, take a look at the following resources:
+The daily notification cron job runs automatically at 8am UTC via `vercel.json`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+To trigger the cron manually:
+```bash
+curl -H "Authorization: Bearer YOUR_CRON_SECRET" https://your-app.vercel.app/api/cron/notifications
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## Project Structure
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+/app
+  /(app)/           # Authenticated pages (with Sidebar + Navbar layout)
+    dashboard/
+    documents/
+    compliance/
+    logs/
+    orders/
+    hr/
+    training/
+    visitors/
+    store-display/
+    notifications/
+    settings/
+  /auth/
+    login/
+    callback/
+  /api/
+    cron/notifications/
+/components
+  /ui/              # shadcn/ui components
+  /shared/          # Sidebar, Navbar, PageHeader, StatusBadge, EmptyState
+/hooks              # useAuth, useBranch, useNotifications
+/lib
+  /supabase/        # Browser and server Supabase clients
+  /validations/     # Zod schemas
+  utils.ts
+/types
+  database.ts       # TypeScript types for all tables
+/supabase
+  schema.sql        # Full database schema with RLS
+  seed.sql          # Seed data for branches, display items, training
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## Tech Stack
+
+- **Framework**: Next.js 14 (App Router)
+- **Database**: Supabase (PostgreSQL + RLS)
+- **Auth**: Supabase Auth
+- **Storage**: Supabase Storage
+- **Styling**: Tailwind CSS
+- **UI Components**: Radix UI / shadcn-style
+- **Forms**: React Hook Form + Zod
+- **Notifications**: Sonner (toast) + Supabase Realtime
+- **Deployment**: Vercel (with Cron Jobs)
+
+---
+
+## Roles & Permissions
+
+| Feature | Admin | Manager | Staff |
+|---|---|---|---|
+| See all branches | YES | NO | NO |
+| Upload documents | YES | YES | NO |
+| Submit log forms | YES | YES | YES |
+| Log visitors | YES | YES | YES |
+| Manage staff / HR | YES | YES | NO |
+| Manage orders | YES | YES | View |
+| Mark training complete | NO | NO | YES |
+| Store display sign-off | YES | YES | View |
+| Settings / user mgmt | YES | NO | NO |
