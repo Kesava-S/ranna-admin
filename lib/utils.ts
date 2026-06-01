@@ -29,9 +29,9 @@ export function getExpiryStatus(expiryDate: string | null | undefined): "valid" 
   if (!expiryDate) return "valid"
   const expiry = new Date(expiryDate)
   const now = new Date()
-  const daysUntilExpiry = Math.floor((expiry.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
-  if (daysUntilExpiry < 0) return "expired"
-  if (daysUntilExpiry <= 30) return "expiring"
+  const days = Math.floor((expiry.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
+  if (days < 0) return "expired"
+  if (days <= 30) return "expiring"
   return "valid"
 }
 
@@ -42,8 +42,23 @@ export function getDaysUntilExpiry(expiryDate: string | null | undefined): numbe
   return Math.floor((expiry.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
 }
 
-export function generateOrderMessage(supplierName: string, items: { name: string; quantity: string }[]): string {
-  const itemsList = items.map((i) => `• ${i.name}: ${i.quantity}`).join("\n")
+export function generateOrderMessage(supplier: string, items: string, branch: string): string {
   const date = new Date().toLocaleDateString("en-GB")
-  return `Hello,\n\nPlease process the following order from Ranna Restaurant Group (${date}):\n\n${itemsList}\n\nKind regards,\nRanna Admin Team`
+  return `Hello,\n\nPlease process the following order from Ranna Restaurant Group — ${branch} (${date}):\n\n${items}\n\nKind regards,\nRanna Admin Team`
+}
+
+export type StatusVariant = "success" | "warning" | "danger" | "secondary" | "info" | "default"
+
+export function statusToVariant(status: string): StatusVariant {
+  const s = status.toLowerCase()
+  if (["valid", "active", "completed", "displayed", "sent"].includes(s)) return "success"
+  if (["expiring soon", "in progress", "pending", "needs replacing"].includes(s)) return "warning"
+  if (["expired", "overdue", "missing"].includes(s)) return "danger"
+  if (["not started"].includes(s)) return "secondary"
+  if (["info"].includes(s)) return "info"
+  return "default"
+}
+
+export function todayISO(): string {
+  return new Date().toISOString().split("T")[0]
 }

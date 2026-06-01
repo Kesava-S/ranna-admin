@@ -1,0 +1,42 @@
+"use client"
+
+import { useState } from "react"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { z } from "zod"
+import { toast } from "sonner"
+import { useMockData } from "@/hooks/useMockData"
+import { useAuth } from "@/hooks/useAuth"
+import { PageHeader } from "@/components/shared/PageHeader"
+import { LogFormWrapper } from "@/components/forms/LogFormWrapper"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import { todayISO } from "@/lib/utils"
+
+const schema = z.object({ date: z.string(), cash_total: z.string().min(1), staff_count: z.string().min(1), issues: z.string().optional(), submitted_by: z.string().min(2) })
+type F = z.infer<typeof schema>
+
+export default function EodReportPage() {
+  const { addLog } = useMockData(); const { user } = useAuth(); const [sub, setSub] = useState(false)
+  const { register, handleSubmit, reset } = useForm<F>({ resolver: zodResolver(schema), defaultValues: { date: todayISO(), submitted_by: user?.name ?? "" } })
+  const onSubmit = handleSubmit(async data => {
+    setSub(true); await new Promise(r => setTimeout(r, 500))
+    addLog({ branch: user?.branch ?? "Dalston", form_type: "EOD Report", submitted_by: data.submitted_by, date: data.date, data })
+    toast.success("EOD report submitted"); reset({ date: todayISO(), submitted_by: user?.name ?? "" }); setSub(false)
+  })
+  return (
+    <div>
+      <PageHeader title="EOD Report" description="C.B — Front Staff Logs" />
+      <LogFormWrapper title="End of Day Report" formType="EOD Report" onSubmit={() => onSubmit()} submitting={sub}>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-1"><Label>Date</Label><Input type="date" {...register("date")} /></div>
+          <div className="space-y-1"><Label>Cash Total (£)</Label><Input {...register("cash_total")} placeholder="e.g. 1240.50" /></div>
+          <div className="space-y-1"><Label>Staff on Shift</Label><Input type="number" {...register("staff_count")} /></div>
+          <div className="space-y-1"><Label>Submitted By</Label><Input {...register("submitted_by")} /></div>
+          <div className="space-y-1 col-span-2"><Label>Issues / Notes (optional)</Label><Textarea {...register("issues")} rows={3} /></div>
+        </div>
+      </LogFormWrapper>
+    </div>
+  )
+}

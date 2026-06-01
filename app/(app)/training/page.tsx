@@ -1,244 +1,185 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { createClient } from "@/lib/supabase/client"
+import { useState } from "react"
+import { useSearchParams } from "next/navigation"
+import { Suspense } from "react"
+import { Play, CheckCircle, Users, Printer } from "lucide-react"
+import { toast } from "sonner"
+import { useMockData } from "@/hooks/useMockData"
 import { useAuth } from "@/hooks/useAuth"
-import { useBranch } from "@/hooks/useBranch"
 import { PageHeader } from "@/components/shared/PageHeader"
-import { Button } from "@/components/ui/button"
+import { StatusBadge } from "@/components/shared/StatusBadge"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Button } from "@/components/ui/button"
+import { Progress } from "@/components/ui/progress"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Skeleton } from "@/components/ui/skeleton"
-import { EmptyState } from "@/components/shared/EmptyState"
+import { TRAINING_MODULES, STAFF } from "@/lib/mock-data"
 import { formatDate } from "@/lib/utils"
-import { GraduationCap, CheckCircle, Play, Users } from "lucide-react"
-import { toast } from "sonner"
-import type { TrainingModule, TrainingCompletion } from "@/types/database"
 
-export default function TrainingPage() {
+const ROLE_TABS = [
+  { value: "All Staff",  label: "All Staff" },
+  { value: "Kitchen",    label: "Kitchen" },
+  { value: "Front",      label: "Front of House" },
+  { value: "Driver",     label: "Delivery Driver" },
+  { value: "Manager",    label: "Manager" },
+  { value: "Head Chef",  label: "Head Chef" },
+  { value: "External",   label: "External Certified" },
+]
+
+function TrainingInner() {
+  const searchParams = useSearchParams()
+  const defaultRole = searchParams.get("role") ?? "All Staff"
   const { user } = useAuth()
-  const { selectedBranch } = useBranch()
-  const [modules, setModules] = useState<TrainingModule[]>([])
-  const [completions, setCompletions] = useState<TrainingCompletion[]>([])
-  const [staffCompletions, setStaffCompletions] = useState<any[]>([])
-  const [loading, setLoading] = useState(true)
-  const [filterRole, setFilterRole] = useState("all")
-  const supabase = createClient()
+  const { trainingCompletions, markTrainingComplete, acknowledgeTraining, staff } = useMockData()
 
-  useEffect(() => { if (user) fetchData() }, [user, selectedBranch])
+  const visibleStaff = user?.role === "admin"
+    ? staff
+    : staff.filter(s => s.branch === user?.branch)
 
-  const fetchData = async () => {
-    setLoading(true)
-    const { data: mods } = await supabase.from("training_modules").select("*").order("title")
-    setModules(mods || [])
+  const getCompletion = (staffId: string, moduleId: string) =>
+    trainingCompletions.find(tc => tc.staff_id === staffId && tc.module_id === moduleId)
 
-    // Get my completions (if staff)
-    if (user?.role === "staff") {
-      const { data: profile } = await supabase
-        .from("staff_profiles")
-        .select("id")
-        .eq("user_id", user.id)
-        .single()
-
-      if (profile) {
-        const { data: comps } = await supabase
-          .from("training_completions")
-          .select("*, training_modules(title, role_target)")
-          .eq("staff_id", profile.id)
-        setCompletions(comps || [])
-      }
-    }
-
-    // Manager view: completions by branch staff
-    if (user?.role !== "staff" && selectedBranch) {
-      const { data: branchStaff } = await supabase
-        .from("staff_profiles")
-        .select("id, role_title, users(name)")
-        .eq("branch_id", selectedBranch.id)
-
-      if (branchStaff) {
-        const staffWithComps = await Promise.all(
-          branchStaff.map(async (sp) => {
-            const { data: comps } = await supabase
-              .from("training_completions")
-              .select("*, training_modules(title)")
-              .eq("staff_id", sp.id)
-            const completed = (comps || []).filter((c) => c.acknowledged).length
-            const total = mods?.length || 0
-            return { ...sp, completed, total, completions: comps || [] }
-          })
-        )
-        setStaffCompletions(staffWithComps)
-      }
-    }
-
-    setLoading(false)
+  const staffPct = (staffId: string) => {
+    const relevant = TRAINING_MODULES.filter(m => m.role_target === "All Staff" || m.role_target === "Kitchen")
+    const completed = relevant.filter(m => getCompletion(staffId, m.id)?.acknowledged).length
+    return relevant.length > 0 ? Math.round((completed / relevant.length) * 100) : 0
   }
 
-  const acknowledgeModule = async (moduleId: string) => {
-    const { data: profile } = await supabase.from("staff_profiles").select("id").eq("user_id", user!.id).single()
-    if (!profile) return
-
-    const existing = completions.find((c) => c.module_id === moduleId)
-    if (existing) {
-      await supabase.from("training_completions").update({ acknowledged: true, completed_at: new Date().toISOString() }).eq("id", existing.id)
-    } else {
-      await supabase.from("training_completions").insert({ staff_id: profile.id, module_id: moduleId, acknowledged: true, completed_at: new Date().toISOString() })
-    }
-    toast.success("Module marked as complete")
-    fetchData()
+  const exportTrainingRecord = () => {
+    const html = `
+      <html><head><title>Training Record</title>
+      <style>body{font-family:Arial;padding:20px;} table{border-collapse:collapse;width:100%;} th,td{border:1px solid #ccc;padding:8px;text-align:left;} th{background:#f0f0f0;}</style>
+      </head><body>
+      <h2>Ranna Restaurant Group — Training Records</h2>
+      <p>Generated: ${new Date().toLocaleDateString("en-GB")}</p>
+      <table><thead><tr><th>Staff</th><th>Module</th><th>Completed</th><th>Acknowledged</th></tr></thead><tbody>
+      ${trainingCompletions.map(tc => {
+        const s = STAFF.find(s => s.id === tc.staff_id)
+        const m = TRAINING_MODULES.find(m => m.id === tc.module_id)
+        return `<tr><td>${s?.name ?? tc.staff_id}</td><td>${m?.title ?? tc.module_id}</td><td>${formatDate(tc.completed_at)}</td><td>${tc.acknowledged ? "Yes" : "No"}</td></tr>`
+      }).join("")}
+      </tbody></table></body></html>
+    `
+    const win = window.open("", "_blank")
+    if (win) { win.document.write(html); win.document.close(); win.print() }
   }
-
-  const filteredModules = filterRole === "all" ? modules : modules.filter((m) => m.role_target === filterRole || m.role_target === "All")
 
   return (
     <div>
-      <PageHeader title="Training Centre" description="Complete mandatory training modules and track team progress" />
+      <PageHeader title="H — Training" description={`${TRAINING_MODULES.length} modules across ${ROLE_TABS.length} role categories`}>
+        <Button variant="outline" size="sm" onClick={exportTrainingRecord}>
+          <Printer className="h-4 w-4 mr-1" /> Export Records
+        </Button>
+      </PageHeader>
 
-      <Tabs defaultValue={user?.role === "staff" ? "my-training" : "overview"}>
-        <TabsList className="mb-4">
-          {user?.role === "staff" && <TabsTrigger value="my-training">My Training</TabsTrigger>}
-          {user?.role !== "staff" && <TabsTrigger value="overview">Team Overview</TabsTrigger>}
-          <TabsTrigger value="modules">All Modules</TabsTrigger>
+      <Tabs defaultValue={defaultRole}>
+        <TabsList className="mb-6 flex-wrap h-auto gap-1">
+          {ROLE_TABS.map(t => (
+            <TabsTrigger key={t.value} value={t.value} className="text-xs">
+              {t.label}
+              <span className="ml-1 text-muted-foreground">
+                ({TRAINING_MODULES.filter(m => m.role_target === t.value).length})
+              </span>
+            </TabsTrigger>
+          ))}
         </TabsList>
 
-        {/* Staff: My Training */}
-        <TabsContent value="my-training">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {loading ? (
-              [1, 2, 3].map((i) => <Skeleton key={i} className="h-48 rounded-xl" />)
-            ) : modules.map((mod) => {
-              const comp = completions.find((c) => c.module_id === mod.id)
-              return (
-                <Card key={mod.id} className={comp?.acknowledged ? "border-green-200" : ""}>
-                  <CardHeader className="pb-2">
-                    <div className="flex items-start justify-between">
-                      <Badge variant="secondary" className="text-xs mb-2">{mod.role_target}</Badge>
-                      {comp?.acknowledged && <CheckCircle className="h-5 w-5 text-green-500" />}
-                    </div>
-                    <CardTitle className="text-sm leading-tight">{mod.title}</CardTitle>
-                    <CardDescription className="text-xs line-clamp-2">{mod.description}</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    {mod.video_url && (
-                      <Button size="sm" variant="outline" className="w-full mb-2" asChild>
+        {ROLE_TABS.map(roleTab => {
+          const modules = TRAINING_MODULES.filter(m => m.role_target === roleTab.value)
+          return (
+            <TabsContent key={roleTab.value} value={roleTab.value}>
+              {/* Module cards */}
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
+                {modules.map(mod => (
+                  <Card key={mod.id}>
+                    <CardHeader className="pb-2">
+                      <Badge variant="secondary" className="w-fit text-xs">{mod.role_target}</Badge>
+                      <CardTitle className="text-sm leading-tight mt-2">{mod.title}</CardTitle>
+                      <CardDescription className="text-xs line-clamp-2">{mod.description}</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <Button size="sm" variant="outline" className="w-full" asChild>
                         <a href={mod.video_url} target="_blank" rel="noopener noreferrer">
                           <Play className="h-3.5 w-3.5 mr-1" /> Watch Video
                         </a>
                       </Button>
-                    )}
-                    {!comp?.acknowledged ? (
-                      <Button size="sm" className="w-full" onClick={() => acknowledgeModule(mod.id)}>
-                        <CheckCircle className="h-3.5 w-3.5 mr-1" /> Mark Complete
-                      </Button>
-                    ) : (
-                      <p className="text-xs text-center text-green-600 font-medium">
-                        ✓ Completed {formatDate(comp.completed_at)}
-                      </p>
-                    )}
-                  </CardContent>
-                </Card>
-              )
-            })}
-          </div>
-        </TabsContent>
-
-        {/* Manager: Team Overview */}
-        <TabsContent value="overview">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base flex items-center gap-2">
-                <Users className="h-4 w-4" /> Staff Training Progress
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-0">
-              {loading ? (
-                <div className="p-6 space-y-3">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-12 w-full" />)}</div>
-              ) : staffCompletions.length === 0 ? (
-                <EmptyState icon={GraduationCap} title="No staff found" description="Add staff profiles to track their training." />
-              ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Staff Member</TableHead>
-                      <TableHead>Role</TableHead>
-                      <TableHead>Progress</TableHead>
-                      <TableHead>Completion</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {staffCompletions.map((s) => (
-                      <TableRow key={s.id}>
-                        <TableCell className="font-medium">{(s as any).users?.name || "—"}</TableCell>
-                        <TableCell className="text-sm text-muted-foreground">{s.role_title}</TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2">
-                            <div className="flex-1 bg-muted rounded-full h-2 max-w-[100px]">
-                              <div
-                                className="bg-primary h-2 rounded-full"
-                                style={{ width: `${s.total > 0 ? (s.completed / s.total) * 100 : 0}%` }}
-                              />
-                            </div>
-                            <span className="text-xs text-muted-foreground">{s.completed}/{s.total}</span>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          {s.completed === s.total
-                            ? <Badge variant="success">Complete</Badge>
-                            : s.completed === 0
-                              ? <Badge variant="danger">Not Started</Badge>
-                              : <Badge variant="warning">In Progress</Badge>
-                          }
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* All Modules */}
-        <TabsContent value="modules">
-          <div className="flex justify-end mb-4">
-            <Select value={filterRole} onValueChange={setFilterRole}>
-              <SelectTrigger className="w-40">
-                <SelectValue placeholder="All Roles" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Roles</SelectItem>
-                {["All", "Kitchen", "Front", "Driver", "Manager"].map((r) => (
-                  <SelectItem key={r} value={r}>{r}</SelectItem>
+                    </CardContent>
+                  </Card>
                 ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredModules.map((mod) => (
-              <Card key={mod.id}>
-                <CardHeader className="pb-2">
-                  <Badge variant="secondary" className="w-fit text-xs">{mod.role_target}</Badge>
-                  <CardTitle className="text-sm leading-tight mt-2">{mod.title}</CardTitle>
-                  <CardDescription className="text-xs">{mod.description}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  {mod.video_url && (
-                    <Button size="sm" variant="outline" className="w-full" asChild>
-                      <a href={mod.video_url} target="_blank" rel="noopener noreferrer">
-                        <Play className="h-3.5 w-3.5 mr-1" /> Watch Video
-                      </a>
-                    </Button>
-                  )}
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </TabsContent>
+              </div>
+
+              {/* Staff completion tracking (manager/admin only) */}
+              {user?.role !== "staff" && modules.length > 0 && (
+                <div>
+                  <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
+                    <Users className="h-4 w-4" /> Staff Completion Tracking
+                  </h3>
+                  <div className="border rounded-lg overflow-hidden">
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm">
+                        <thead className="bg-muted/40">
+                          <tr>
+                            <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase">Staff Member</th>
+                            {modules.map(m => (
+                              <th key={m.id} className="text-left px-3 py-3 text-xs font-semibold text-muted-foreground uppercase max-w-[100px]">
+                                <span className="truncate block max-w-[80px]" title={m.title}>{m.title.slice(0, 20)}{m.title.length > 20 ? "…" : ""}</span>
+                              </th>
+                            ))}
+                            <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase">Progress</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y">
+                          {visibleStaff.map(s => {
+                            const completed = modules.filter(m => getCompletion(s.id, m.id)?.acknowledged).length
+                            const pct = Math.round((completed / modules.length) * 100)
+                            return (
+                              <tr key={s.id} className="hover:bg-muted/20">
+                                <td className="px-4 py-2.5 font-medium whitespace-nowrap">{s.name}</td>
+                                {modules.map(m => {
+                                  const comp = getCompletion(s.id, m.id)
+                                  return (
+                                    <td key={m.id} className="px-3 py-2.5 text-center">
+                                      {comp?.acknowledged ? (
+                                        <CheckCircle className="h-4 w-4 text-green-500 mx-auto" />
+                                      ) : (
+                                        <div className="flex flex-col gap-0.5 items-center">
+                                          <Button
+                                            size="sm"
+                                            variant="ghost"
+                                            className="h-5 px-1 text-xs text-muted-foreground hover:text-foreground"
+                                            onClick={() => { markTrainingComplete(s.id, m.id); toast.success(`${s.name} completed ${m.title}`) }}
+                                          >
+                                            Mark
+                                          </Button>
+                                        </div>
+                                      )}
+                                    </td>
+                                  )
+                                })}
+                                <td className="px-4 py-2.5">
+                                  <div className="flex items-center gap-2 min-w-[80px]">
+                                    <Progress value={pct} className="h-1.5 flex-1" />
+                                    <span className="text-xs text-muted-foreground whitespace-nowrap">{pct}%</span>
+                                  </div>
+                                </td>
+                              </tr>
+                            )
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </TabsContent>
+          )
+        })}
       </Tabs>
     </div>
   )
+}
+
+export default function TrainingPage() {
+  return <Suspense><TrainingInner /></Suspense>
 }

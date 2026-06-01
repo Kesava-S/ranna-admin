@@ -1,33 +1,20 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { createClient } from "@/lib/supabase/client"
-import { USE_MOCK, MOCK_BRANCHES } from "@/lib/mock-data"
-import type { Branch } from "@/types/database"
+import { useState } from "react"
+import { BRANCHES, type Branch } from "@/lib/mock-data"
 import { useAuth } from "./useAuth"
 
 export function useBranch() {
   const { user } = useAuth()
-  const [branches, setBranches] = useState<Branch[]>(USE_MOCK ? MOCK_BRANCHES : [])
-  const [selectedBranch, setSelectedBranch] = useState<Branch | null>(USE_MOCK ? MOCK_BRANCHES[0] : null)
-  const [loading, setLoading] = useState(false)
-  const supabase = USE_MOCK ? null : createClient()
+  const [selectedBranch, setSelectedBranch] = useState<Branch | null>(BRANCHES[0])
 
-  useEffect(() => {
-    if (USE_MOCK || !user) return
+  const branches = user?.role === "admin"
+    ? BRANCHES
+    : BRANCHES.filter(b => b.name === user?.branch)
 
-    const fetchBranches = async () => {
-      setLoading(true)
-      const { data } = await supabase!.from("branches").select("*").order("name")
-      if (data) {
-        setBranches(data)
-        if (user.role === "admin") setSelectedBranch(data[0] || null)
-        else setSelectedBranch(data.find((b) => b.id === user.branch_id) || null)
-      }
-      setLoading(false)
-    }
-    fetchBranches()
-  }, [user])
+  const currentBranch = user?.role === "admin"
+    ? selectedBranch
+    : (BRANCHES.find(b => b.name === user?.branch) ?? null)
 
-  return { branches, selectedBranch, setSelectedBranch, loading }
+  return { branches, selectedBranch: currentBranch, setSelectedBranch, loading: false }
 }
