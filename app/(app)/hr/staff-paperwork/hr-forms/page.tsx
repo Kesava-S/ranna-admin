@@ -53,7 +53,7 @@ export default function HRFormsPage() {
 
   return (
     <div>
-      <PageHeader title="HR Forms (49)" description="E.b — Complete set of HR paperwork" />
+      <PageHeader title="HR Forms (49)" description="Complete set of HR paperwork" />
 
       <div className="grid grid-cols-3 gap-3 mb-6">
         {[

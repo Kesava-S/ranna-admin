@@ -27,7 +27,7 @@ export default function LaundryLogPage() {
   })
   return (
     <div>
-      <PageHeader title="Laundry Log" description="C.C — Kitchen Staff Logs" />
+      <PageHeader title="Laundry Log" description="Kitchen Staff Logs" />
       <LogFormWrapper title="Laundry Record" formType="Laundry Log" onSubmit={() => onSubmit()} submitting={sub}>
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1"><Label>Date</Label><Input type="date" {...register("date")} /></div>

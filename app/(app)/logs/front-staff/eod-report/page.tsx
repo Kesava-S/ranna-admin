@@ -27,7 +27,7 @@ export default function EodReportPage() {
   })
   return (
     <div>
-      <PageHeader title="EOD Report" description="C.B — Front Staff Logs" />
+      <PageHeader title="EOD Report" description="Front Staff Logs" />
       <LogFormWrapper title="End of Day Report" formType="EOD Report" onSubmit={() => onSubmit()} submitting={sub}>
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1"><Label>Date</Label><Input type="date" {...register("date")} /></div>

@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card"
 export default function MarketingPage() {
   return (
     <div>
-      <PageHeader title="G — Marketing" description="Marketing and promotions module" />
+      <PageHeader title="Marketing" description="Marketing and promotions module" />
       <Card className="max-w-md mx-auto mt-12">
         <CardContent className="p-12 text-center space-y-4">
           <div className="mx-auto h-16 w-16 rounded-full bg-purple-100 flex items-center justify-center">

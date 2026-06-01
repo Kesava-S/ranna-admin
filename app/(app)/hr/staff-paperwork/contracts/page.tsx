@@ -30,7 +30,7 @@ export default function ContractsPage() {
 
   return (
     <div>
-      <PageHeader title="Staff Contracts" description="E.b — Employment contract records" />
+      <PageHeader title="Staff Contracts" description="Employment contract records" />
       <DataTable data={visible} columns={columns} searchKeys={["name", "branch", "contract_type"]} />
     </div>
   )

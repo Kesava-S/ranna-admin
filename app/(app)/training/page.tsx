@@ -67,7 +67,7 @@ function TrainingInner() {
 
   return (
     <div>
-      <PageHeader title="H — Training" description={`${TRAINING_MODULES.length} modules across ${ROLE_TABS.length} role categories`}>
+      <PageHeader title="Training" description={`${TRAINING_MODULES.length} modules across ${ROLE_TABS.length} role categories`}>
         <Button variant="outline" size="sm" onClick={exportTrainingRecord}>
           <Printer className="h-4 w-4 mr-1" /> Export Records
         </Button>

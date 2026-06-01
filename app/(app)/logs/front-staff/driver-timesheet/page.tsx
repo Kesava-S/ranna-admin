@@ -27,7 +27,7 @@ export default function DriverTimesheetPage() {
   })
   return (
     <div>
-      <PageHeader title="Driver & Salary Timesheets" description="C.B — Front Staff Logs" />
+      <PageHeader title="Driver & Salary Timesheets" description="Front Staff Logs" />
       <LogFormWrapper title="Driver Timesheet" formType="Driver Timesheet" onSubmit={() => onSubmit()} submitting={sub}>
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1"><Label>Date</Label><Input type="date" {...register("date")} /></div>

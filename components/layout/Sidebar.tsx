@@ -4,9 +4,11 @@ import { useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
-  LayoutDashboard, FileText, ShoppingCart, ClipboardList, Store,
+  LayoutDashboard, Scale, ShoppingCart, FolderOpen, Store,
   Users, GraduationCap, DollarSign, Megaphone, ChevronRight,
-  ChevronLeft, Menu, UtensilsCrossed, LogOut, X,
+  ChevronLeft, Menu, UtensilsCrossed, LogOut, X, Shield,
+  ClipboardCheck, ChefHat, Flame, AlertTriangle, FileText,
+  BarChart3, Briefcase,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -15,19 +17,21 @@ import { useAuth } from "@/hooks/useAuth"
 interface NavItem {
   label: string
   href?: string
+  icon?: React.ElementType
   children?: NavItem[]
 }
 
 const NAV: NavItem[] = [
-  { label: "Dashboard", href: "/dashboard" },
+  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   {
-    label: "A — Legal & Compliance",
+    label: "Legal & Compliance",
+    icon: Scale,
     children: [
       { label: "Company Information",        href: "/legal/company-information" },
       { label: "Food Business Registration", href: "/legal/food-business-registration" },
       { label: "Insurance",                  href: "/legal/insurance" },
       { label: "Waste & Carrier",            href: "/legal/waste-carrier" },
-      { label: "Building H&S Certificates", href: "/legal/building-hs-certificates" },
+      { label: "Building H&S Certificates",  href: "/legal/building-hs-certificates" },
       { label: "Banking & EPOS",             href: "/legal/banking-epos" },
       { label: "Web & Copyright",            href: "/legal/web-copyright" },
       { label: "Third Party Orders",         href: "/legal/third-party-orders" },
@@ -37,93 +41,103 @@ const NAV: NavItem[] = [
     ],
   },
   {
-    label: "B — Stock Orders",
+    label: "Stock Orders",
+    icon: ShoppingCart,
     children: [
-      { label: "Weekly Orders",       href: "/stock-orders?tab=Weekly" },
-      { label: "Fortnightly Orders",  href: "/stock-orders?tab=Fortnightly" },
-      { label: "Quarterly Orders",    href: "/stock-orders?tab=Quarterly" },
-      { label: "Annual Orders",       href: "/stock-orders?tab=Annual" },
+      { label: "Weekly Orders",      href: "/stock-orders?tab=Weekly" },
+      { label: "Fortnightly Orders", href: "/stock-orders?tab=Fortnightly" },
+      { label: "Quarterly Orders",   href: "/stock-orders?tab=Quarterly" },
+      { label: "Annual Orders",      href: "/stock-orders?tab=Annual" },
     ],
   },
   {
-    label: "C — Log Folder",
+    label: "Log Folder",
+    icon: FolderOpen,
     children: [
       {
-        label: "C.A Compliance Logs",
+        label: "Compliance Logs",
+        icon: Shield,
         children: [
-          { label: "Visitor Logbook",              href: "/logs/compliance/visitor-logbook" },
-          { label: "Fire Drill Log",               href: "/logs/compliance/fire-drill" },
-          { label: "Alarm & Extinguisher Logs",    href: "/logs/compliance/alarm-extinguisher" },
-          { label: "Emergency Lighting Log",       href: "/logs/compliance/emergency-lighting" },
-          { label: "Training Record Log",          href: "/logs/compliance/training-record" },
-          { label: "Equipment Maintenance Log",    href: "/logs/compliance/equipment-maintenance" },
-          { label: "Incident / Hazard / Complaint",href: "/logs/compliance/incident-hazard-complaint" },
+          { label: "Visitor Logbook",               href: "/logs/compliance/visitor-logbook" },
+          { label: "Fire Drill Log",                href: "/logs/compliance/fire-drill" },
+          { label: "Alarm & Extinguisher",          href: "/logs/compliance/alarm-extinguisher" },
+          { label: "Emergency Lighting",            href: "/logs/compliance/emergency-lighting" },
+          { label: "Training Record",               href: "/logs/compliance/training-record" },
+          { label: "Equipment Maintenance",         href: "/logs/compliance/equipment-maintenance" },
+          { label: "Incident / Hazard / Complaint", href: "/logs/compliance/incident-hazard-complaint" },
         ],
       },
       {
-        label: "C.B Front Staff Logs",
+        label: "Front Staff Logs",
+        icon: ClipboardCheck,
         children: [
-          { label: "Staff Rota & Sign In/Out",    href: "/logs/front-staff/sign-in-out" },
-          { label: "EOD Report",                  href: "/logs/front-staff/eod-report" },
-          { label: "Driver & Salary Timesheets",  href: "/logs/front-staff/driver-timesheet" },
-          { label: "Fridge / Freezer Temp Log",   href: "/logs/front-staff/fridge-temp" },
-          { label: "SFBB Logs",                   href: "/logs/front-staff/sfbb" },
-          { label: "Cleaning Logs (Front)",        href: "/logs/front-staff/cleaning" },
+          { label: "Staff Sign In/Out",        href: "/logs/front-staff/sign-in-out" },
+          { label: "EOD Report",               href: "/logs/front-staff/eod-report" },
+          { label: "Driver Timesheets",        href: "/logs/front-staff/driver-timesheet" },
+          { label: "Fridge / Freezer Temp",    href: "/logs/front-staff/fridge-temp" },
+          { label: "SFBB Logs",                href: "/logs/front-staff/sfbb" },
+          { label: "Cleaning (Front)",         href: "/logs/front-staff/cleaning" },
         ],
       },
       {
-        label: "C.C Kitchen Staff Logs",
+        label: "Kitchen Staff Logs",
+        icon: ChefHat,
         children: [
-          { label: "Delivery Checklist",           href: "/logs/kitchen/delivery-checklist" },
-          { label: "Cooking & Cooling Temp Logs",  href: "/logs/kitchen/cooking-cooling" },
-          { label: "Cleaning Logs (Kitchen)",       href: "/logs/kitchen/cleaning" },
-          { label: "Laundry Log",                  href: "/logs/kitchen/laundry" },
+          { label: "Delivery Checklist",       href: "/logs/kitchen/delivery-checklist" },
+          { label: "Cooking & Cooling Temps",  href: "/logs/kitchen/cooking-cooling" },
+          { label: "Cleaning (Kitchen)",       href: "/logs/kitchen/cleaning" },
+          { label: "Laundry Log",              href: "/logs/kitchen/laundry" },
         ],
       },
     ],
   },
   {
-    label: "D — Store Display",
+    label: "Store Display",
+    icon: Store,
     children: [
       { label: "Poster & Signage Checklist", href: "/store-display" },
     ],
   },
   {
-    label: "E — HR",
+    label: "Human Resources",
+    icon: Users,
     children: [
       {
-        label: "E.a HR Policies",
+        label: "HR Policies",
+        icon: FileText,
         children: [
           { label: "H&S Policies",            href: "/hr/policies?cat=hs" },
-          { label: "Fire Safety & Evacuation",href: "/hr/policies?cat=fire" },
+          { label: "Fire Safety & Evacuation", href: "/hr/policies?cat=fire" },
           { label: "Equality & Diversity",    href: "/hr/policies?cat=equality" },
           { label: "Staff Handbook",          href: "/hr/policies?cat=handbook" },
           { label: "Risk Assessments",        href: "/hr/policies?cat=risk" },
         ],
       },
       {
-        label: "E.b Staff Paperwork",
+        label: "Staff Paperwork",
+        icon: Briefcase,
         children: [
           { label: "Job Roles & Descriptions", href: "/hr/staff-paperwork/job-roles" },
           { label: "Onboarding",               href: "/hr/staff-paperwork/onboarding" },
           { label: "Staff Contracts",          href: "/hr/staff-paperwork/contracts" },
-          { label: "HR Forms (49 forms)",      href: "/hr/staff-paperwork/hr-forms" },
+          { label: "HR Forms",                 href: "/hr/staff-paperwork/hr-forms" },
         ],
       },
     ],
   },
-  { label: "F — Finance",   href: "/finance" },
-  { label: "G — Marketing", href: "/marketing" },
+  { label: "Finance",   href: "/finance",   icon: BarChart3 },
+  { label: "Marketing", href: "/marketing", icon: Megaphone },
   {
-    label: "H — Training",
+    label: "Training",
+    icon: GraduationCap,
     children: [
-      { label: "All Staff Training",          href: "/training?role=All+Staff" },
-      { label: "Kitchen Training",            href: "/training?role=Kitchen" },
-      { label: "Front of House Training",     href: "/training?role=Front" },
-      { label: "Delivery Driver Training",    href: "/training?role=Driver" },
-      { label: "Manager Training",            href: "/training?role=Manager" },
-      { label: "Head Chef Training",          href: "/training?role=Head+Chef" },
-      { label: "External Certified Training", href: "/training?role=External" },
+      { label: "All Staff",          href: "/training?role=All+Staff" },
+      { label: "Kitchen",            href: "/training?role=Kitchen" },
+      { label: "Front of House",     href: "/training?role=Front" },
+      { label: "Delivery Drivers",   href: "/training?role=Driver" },
+      { label: "Management",         href: "/training?role=Manager" },
+      { label: "Head Chefs",         href: "/training?role=Head+Chef" },
+      { label: "External Certified", href: "/training?role=External" },
     ],
   },
 ]
@@ -140,40 +154,77 @@ function NavItemRow({
   onClose?: () => void
 }) {
   const pathname = usePathname()
-  const [open, setOpen] = useState(() => {
-    if (!item.children) return false
-    return item.children.some(child =>
-      child.href ? pathname.startsWith(child.href.split("?")[0]) :
-      child.children?.some(gc => gc.href && pathname.startsWith(gc.href.split("?")[0]))
-    )
-  })
+
+  const isChildActive = (n: NavItem): boolean => {
+    if (n.href) return pathname.startsWith(n.href.split("?")[0])
+    return n.children?.some(isChildActive) ?? false
+  }
+
+  const [open, setOpen] = useState(() => isChildActive(item))
 
   const isActive = item.href ? pathname.startsWith(item.href.split("?")[0]) : false
   const hasChildren = !!item.children?.length
-  const paddingLeft = collapsed ? "px-3" : depth === 0 ? "px-3" : depth === 1 ? "pl-6 pr-3" : "pl-9 pr-3"
+  const Icon = item.icon
+
+  // Padding by depth
+  const pl = collapsed
+    ? "px-2"
+    : depth === 0
+    ? "px-3"
+    : depth === 1
+    ? "pl-[2.25rem] pr-3"
+    : "pl-[3rem] pr-3"
 
   if (hasChildren) {
+    const anyChildActive = isChildActive(item)
     return (
       <div>
         <button
           onClick={() => setOpen(o => !o)}
-          className={cn(
-            "w-full flex items-center gap-2 py-2 rounded-lg text-sm font-medium transition-colors",
-            paddingLeft,
-            open ? "text-white" : "text-slate-300 hover:text-white hover:bg-slate-800",
-          )}
           title={collapsed ? item.label : undefined}
+          className={cn(
+            "w-full flex items-center gap-2.5 py-2 rounded-lg text-[0.8125rem] font-medium transition-all duration-150 group",
+            pl,
+            anyChildActive && !open
+              ? "text-white bg-slate-800"
+              : open
+              ? "text-white"
+              : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/70",
+          )}
         >
-          {depth === 0 && <span className="shrink-0 text-xs font-bold text-slate-500 w-4">{item.label.charAt(0)}</span>}
-          {!collapsed && <span className="flex-1 text-left truncate">{item.label}</span>}
+          {Icon && depth === 0 && (
+            <Icon className={cn("h-4 w-4 shrink-0 transition-colors",
+              anyChildActive || open ? "text-primary" : "text-slate-500 group-hover:text-slate-300"
+            )} />
+          )}
+          {!Icon && depth === 0 && <span className="w-4 shrink-0" />}
+          {/* depth 1 indent bar */}
+          {depth === 1 && (
+            <span className={cn("h-4 w-px shrink-0 -ml-1 rounded-full",
+              anyChildActive || open ? "bg-primary" : "bg-slate-600"
+            )} />
+          )}
           {!collapsed && (
-            <ChevronRight className={cn("h-3.5 w-3.5 shrink-0 transition-transform text-slate-500", open && "rotate-90")} />
+            <span className="flex-1 text-left truncate">{item.label}</span>
+          )}
+          {!collapsed && (
+            <ChevronRight className={cn(
+              "h-3.5 w-3.5 shrink-0 transition-transform duration-200",
+              open ? "rotate-90 text-slate-300" : "text-slate-600"
+            )} />
           )}
         </button>
+
         {open && !collapsed && (
           <div className="mt-0.5 space-y-0.5">
             {item.children!.map(child => (
-              <NavItemRow key={child.label} item={child} depth={depth + 1} collapsed={collapsed} onClose={onClose} />
+              <NavItemRow
+                key={child.label}
+                item={child}
+                depth={depth + 1}
+                collapsed={collapsed}
+                onClose={onClose}
+              />
             ))}
           </div>
         )}
@@ -181,21 +232,40 @@ function NavItemRow({
     )
   }
 
+  // Leaf link
   return (
     <Link
       href={item.href!}
       onClick={onClose}
-      className={cn(
-        "flex items-center gap-2 py-2 rounded-lg text-sm transition-colors",
-        paddingLeft,
-        isActive
-          ? "bg-primary text-white font-semibold"
-          : "text-slate-300 hover:bg-slate-800 hover:text-white font-medium",
-      )}
       title={collapsed ? item.label : undefined}
+      className={cn(
+        "flex items-center gap-2.5 py-[0.4375rem] rounded-lg text-[0.8125rem] transition-all duration-150 group",
+        pl,
+        isActive
+          ? "bg-primary/20 text-primary font-semibold border border-primary/30"
+          : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/70 font-medium",
+      )}
     >
+      {Icon && depth === 0 && (
+        <Icon className={cn("h-4 w-4 shrink-0",
+          isActive ? "text-primary" : "text-slate-500 group-hover:text-slate-300"
+        )} />
+      )}
+      {/* Depth indent dots */}
+      {depth === 1 && !collapsed && (
+        <span className={cn("h-1 w-1 rounded-full shrink-0",
+          isActive ? "bg-primary" : "bg-slate-600"
+        )} />
+      )}
+      {depth === 2 && !collapsed && (
+        <span className={cn("h-1 w-1 rounded-full shrink-0 opacity-60",
+          isActive ? "bg-primary" : "bg-slate-700"
+        )} />
+      )}
       {!collapsed && <span className="truncate">{item.label}</span>}
-      {collapsed && depth === 0 && <span className="text-xs font-bold">{item.label.charAt(0)}</span>}
+      {collapsed && depth === 0 && Icon && (
+        <Icon className={cn("h-4 w-4", isActive ? "text-primary" : "text-slate-400")} />
+      )}
     </Link>
   )
 }
@@ -210,71 +280,126 @@ interface SidebarProps {
 export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: SidebarProps) {
   const { user, signOut } = useAuth()
 
+  const roleColor: Record<string, string> = {
+    admin:   "bg-violet-500/20 text-violet-300",
+    manager: "bg-blue-500/20 text-blue-300",
+    staff:   "bg-emerald-500/20 text-emerald-300",
+  }
+
   const inner = (isMobile = false) => (
     <aside className={cn(
-      "flex flex-col h-full bg-slate-900 text-white transition-all duration-300",
-      isMobile ? "w-72" : collapsed ? "w-16" : "w-64",
+      "flex flex-col h-full bg-[#0f1117] text-white transition-all duration-300 border-r border-slate-800",
+      isMobile ? "w-72" : collapsed ? "w-[3.75rem]" : "w-64",
     )}>
-      <div className="flex items-center gap-2 p-4 border-b border-slate-700 shrink-0">
+
+      {/* Logo */}
+      <div className={cn(
+        "flex items-center border-b border-slate-800 shrink-0",
+        collapsed && !isMobile ? "p-3 justify-center" : "px-4 py-3 gap-3"
+      )}>
         <div className="bg-primary rounded-lg p-1.5 shrink-0">
-          <UtensilsCrossed className="h-5 w-5 text-white" />
+          <UtensilsCrossed className="h-[1.125rem] w-[1.125rem] text-white" />
         </div>
-        {!collapsed && (
-          <div className="flex-1 overflow-hidden">
-            <p className="font-bold text-sm leading-tight">Ranna Admin</p>
-            <p className="text-xs text-slate-400 capitalize">{user?.role}</p>
+        {(!collapsed || isMobile) && (
+          <div className="flex-1 min-w-0">
+            <p className="font-bold text-sm text-white leading-tight">Ranna Admin</p>
+            <p className="text-[0.6875rem] text-slate-500 leading-tight mt-0.5">Restaurant Group</p>
           </div>
         )}
         {isMobile ? (
-          <Button variant="ghost" size="icon" className="ml-auto text-slate-400 hover:text-white h-7 w-7"
+          <Button variant="ghost" size="icon"
+            className="text-slate-500 hover:text-white hover:bg-slate-800 h-7 w-7 ml-auto"
             onClick={() => setMobileOpen(false)}>
             <X className="h-4 w-4" />
           </Button>
         ) : (
-          <Button variant="ghost" size="icon" className="ml-auto text-slate-400 hover:text-white hover:bg-slate-800 h-7 w-7 shrink-0"
+          <Button variant="ghost" size="icon"
+            className={cn(
+              "text-slate-500 hover:text-white hover:bg-slate-800 h-7 w-7",
+              collapsed ? "" : "ml-auto"
+            )}
             onClick={() => setCollapsed(!collapsed)}>
             {collapsed ? <Menu className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
           </Button>
         )}
       </div>
 
-      <nav className="flex-1 overflow-y-auto py-2 px-2 space-y-0.5">
-        {NAV.map(item => (
-          <NavItemRow key={item.label} item={item} collapsed={!isMobile && collapsed}
-            onClose={isMobile ? () => setMobileOpen(false) : undefined} />
-        ))}
+      {/* Nav */}
+      <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-0.5
+        [&::-webkit-scrollbar]:w-1
+        [&::-webkit-scrollbar-track]:bg-transparent
+        [&::-webkit-scrollbar-thumb]:bg-slate-700
+        [&::-webkit-scrollbar-thumb]:rounded-full">
+        {NAV.map((item, i) => {
+          // Divider before Finance
+          const showDivider = item.label === "Finance"
+          return (
+            <div key={item.label}>
+              {showDivider && (
+                <div className={cn("border-t border-slate-800 my-2", collapsed && !isMobile && "mx-1")} />
+              )}
+              <NavItemRow
+                item={item}
+                collapsed={!isMobile && collapsed}
+                onClose={isMobile ? () => setMobileOpen(false) : undefined}
+              />
+            </div>
+          )
+        })}
       </nav>
 
-      <div className="border-t border-slate-700 p-3 shrink-0">
-        {(!collapsed || isMobile) && (
-          <div className="mb-2 px-2">
-            <p className="text-sm font-medium text-white truncate">{user?.name}</p>
-            <p className="text-xs text-slate-400 truncate capitalize">{user?.role}{user?.branch ? ` · ${user.branch}` : ""}</p>
+      {/* User footer */}
+      <div className="border-t border-slate-800 shrink-0">
+        {(!collapsed || isMobile) ? (
+          <div className="px-3 py-3">
+            <div className="flex items-center gap-2.5">
+              <div className="h-8 w-8 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center shrink-0">
+                <span className="text-xs font-bold text-primary">
+                  {user?.name?.charAt(0).toUpperCase()}
+                </span>
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-[0.8125rem] font-semibold text-white truncate">{user?.name}</p>
+                <span className={cn(
+                  "inline-block text-[0.625rem] font-medium px-1.5 py-0.5 rounded-full capitalize mt-0.5",
+                  roleColor[user?.role ?? "staff"] ?? roleColor.staff
+                )}>
+                  {user?.role}
+                </span>
+              </div>
+              <Button
+                variant="ghost" size="icon"
+                className="h-7 w-7 text-slate-500 hover:text-white hover:bg-slate-800 shrink-0"
+                onClick={signOut}
+                title="Sign Out"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div className="py-3 flex justify-center">
+            <Button
+              variant="ghost" size="icon"
+              className="h-8 w-8 text-slate-500 hover:text-white hover:bg-slate-800"
+              onClick={signOut}
+              title="Sign Out"
+            >
+              <LogOut className="h-4 w-4" />
+            </Button>
           </div>
         )}
-        <Button
-          variant="ghost"
-          size={collapsed && !isMobile ? "icon" : "sm"}
-          className="w-full text-slate-400 hover:text-white hover:bg-slate-800 justify-start"
-          onClick={signOut}
-          title={collapsed && !isMobile ? "Sign Out" : undefined}
-        >
-          <LogOut className="h-4 w-4 shrink-0" />
-          {(!collapsed || isMobile) && <span className="ml-2">Sign Out</span>}
-        </Button>
       </div>
+
     </aside>
   )
 
   return (
     <>
-      {/* Desktop */}
       <div className="hidden md:flex h-full">{inner()}</div>
-
-      {/* Mobile overlay */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex md:hidden">
-          <div className="fixed inset-0 bg-black/50" onClick={() => setMobileOpen(false)} />
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
           <div className="relative flex h-full">{inner(true)}</div>
         </div>
       )}

@@ -28,7 +28,7 @@ export default function EmergencyLightingPage() {
   })
   return (
     <div>
-      <PageHeader title="Emergency Lighting Log" description="C.A — Compliance Logs" />
+      <PageHeader title="Emergency Lighting Log" description="Compliance Logs" />
       <LogFormWrapper title="Emergency Lighting Test" formType="Emergency Lighting Log" onSubmit={() => onSubmit()} submitting={sub}>
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1"><Label>Date</Label><Input type="date" {...register("date")} /></div>

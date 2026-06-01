@@ -27,7 +27,7 @@ export default function CleaningFrontPage() {
   })
   return (
     <div>
-      <PageHeader title="Cleaning Logs (Front)" description="C.B — Front Staff Logs" />
+      <PageHeader title="Cleaning Logs (Front)" description="Front Staff Logs" />
       <LogFormWrapper title="Front of House Cleaning Log" formType="Cleaning Log (Front)" onSubmit={() => onSubmit()} submitting={sub}>
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1"><Label>Date</Label><Input type="date" {...register("date")} /></div>

@@ -14,7 +14,7 @@ export default function OnboardingPage() {
 
   return (
     <div>
-      <PageHeader title="Onboarding" description="E.b — Staff onboarding progress tracking" />
+      <PageHeader title="Onboarding" description="Staff onboarding progress tracking" />
       <div className="grid gap-4">
         {visible.map(s => (
           <div key={s.id} className="border rounded-lg p-4 bg-white flex items-center gap-4 flex-wrap">

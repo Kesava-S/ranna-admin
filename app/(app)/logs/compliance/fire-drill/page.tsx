@@ -41,7 +41,7 @@ export default function FireDrillPage() {
   })
   return (
     <div>
-      <PageHeader title="Fire Drill Log" description="C.A — Compliance Logs" />
+      <PageHeader title="Fire Drill Log" description="Compliance Logs" />
       <LogFormWrapper title="Record a Fire Drill" formType="Fire Drill Log" onSubmit={() => onSubmit()} submitting={submitting}>
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1"><Label>Date</Label><Input type="date" {...register("date")} /></div>

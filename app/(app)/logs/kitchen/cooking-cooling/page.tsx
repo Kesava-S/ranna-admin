@@ -37,7 +37,7 @@ export default function CookingCoolingPage() {
 
   return (
     <div>
-      <PageHeader title="Cooking & Cooling Temp Logs" description="C.C — Kitchen Staff Logs" />
+      <PageHeader title="Cooking & Cooling Temp Logs" description="Kitchen Staff Logs" />
       <Tabs defaultValue="cooking">
         <TabsList className="mb-4">
           <TabsTrigger value="cooking">Cooking Temp</TabsTrigger>

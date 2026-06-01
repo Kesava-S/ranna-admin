@@ -20,7 +20,7 @@ export default function JobRolesPage() {
   const { jobRoles } = useMockData()
   return (
     <div>
-      <PageHeader title="Job Roles & Descriptions" description="E.b — 16 roles with associated HR documents" />
+      <PageHeader title="Job Roles & Descriptions" description="16 roles with associated HR documents" />
       <div className="border rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">

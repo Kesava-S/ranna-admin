@@ -26,7 +26,7 @@ export default function TrainingRecordPage() {
   })
   return (
     <div>
-      <PageHeader title="Training Record Log" description="C.A — Compliance Logs" />
+      <PageHeader title="Training Record Log" description="Compliance Logs" />
       <LogFormWrapper title="Log a Training Session" formType="Training Record Log" onSubmit={() => onSubmit()} submitting={sub}>
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1"><Label>Date</Label><Input type="date" {...register("date")} /></div>

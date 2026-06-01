@@ -53,7 +53,7 @@ function HRPoliciesInner() {
 
   return (
     <div>
-      <PageHeader title="E.a — HR Policies" description="Policy documents for all branches">
+      <PageHeader title="HR Policies" description="Policy documents for all branches">
         {user?.role !== "staff" && (
           <Button size="sm" onClick={() => setUploadOpen(true)}>
             <Upload className="h-4 w-4 mr-1" /> Upload Policy

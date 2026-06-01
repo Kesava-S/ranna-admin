@@ -27,7 +27,7 @@ export default function CleaningKitchenPage() {
   })
   return (
     <div>
-      <PageHeader title="Cleaning Logs (Kitchen)" description="C.C — Kitchen Staff Logs" />
+      <PageHeader title="Cleaning Logs (Kitchen)" description="Kitchen Staff Logs" />
       <LogFormWrapper title="Kitchen Cleaning Log" formType="Cleaning Log (Kitchen)" onSubmit={() => onSubmit()} submitting={sub}>
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1"><Label>Date</Label><Input type="date" {...register("date")} /></div>

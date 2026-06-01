@@ -71,7 +71,7 @@ export default function StaffPaperworkPage() {
 
   return (
     <div>
-      <PageHeader title="E.b — Staff Paperwork" description={`${visibleStaff.length} staff members`} />
+      <PageHeader title="Staff Paperwork" description={`${visibleStaff.length} staff members`} />
 
       {!selectedStaff ? (
         <DataTable

@@ -67,7 +67,7 @@ function SFBBForm({ type }: { type: "Opening" | "Closing" }) {
 export default function SFBBPage() {
   return (
     <div>
-      <PageHeader title="SFBB Logs" description="C.B — Front Staff Logs" />
+      <PageHeader title="SFBB Logs" description="Front Staff Logs" />
       <Tabs defaultValue="opening">
         <TabsList className="mb-4">
           <TabsTrigger value="opening">Opening Checklist</TabsTrigger>

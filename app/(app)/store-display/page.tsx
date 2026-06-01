@@ -43,7 +43,7 @@ export default function StoreDisplayPage() {
 
   return (
     <div>
-      <PageHeader title="D — Store Display" description="Poster & Signage Checklist — 44 required items" />
+      <PageHeader title="Store Display" description="Poster & Signage Checklist — 44 required items" />
 
       <Tabs defaultValue={visibleBranches[0]?.name}>
         <TabsList className="mb-4 flex-wrap h-auto gap-1">

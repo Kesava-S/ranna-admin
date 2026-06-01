@@ -43,7 +43,7 @@ export default function AlarmExtinguisherPage() {
 
   return (
     <div>
-      <PageHeader title="Alarm & Extinguisher Logs" description="C.A — Compliance Logs" />
+      <PageHeader title="Alarm & Extinguisher Logs" description="Compliance Logs" />
       <Tabs defaultValue="alarm">
         <TabsList className="mb-4">
           <TabsTrigger value="alarm">Alarm Test Log</TabsTrigger>

@@ -34,7 +34,7 @@ export default function IncidentHazardComplaintPage() {
 
   return (
     <div>
-      <PageHeader title="Incident / Hazard / Complaint Logs" description="C.A — Compliance Logs" />
+      <PageHeader title="Incident / Hazard / Complaint Logs" description="Compliance Logs" />
       <Tabs defaultValue="incident">
         <TabsList className="mb-4">
           <TabsTrigger value="incident">Accident & Incident</TabsTrigger>

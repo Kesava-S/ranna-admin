@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card"
 export default function FinancePage() {
   return (
     <div>
-      <PageHeader title="F — Finance" description="Financial management module" />
+      <PageHeader title="Finance" description="Financial management module" />
       <Card className="max-w-md mx-auto mt-12">
         <CardContent className="p-12 text-center space-y-4">
           <div className="mx-auto h-16 w-16 rounded-full bg-blue-100 flex items-center justify-center">

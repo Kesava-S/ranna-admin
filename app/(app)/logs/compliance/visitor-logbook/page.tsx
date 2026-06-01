@@ -46,7 +46,7 @@ export default function VisitorLogbookPage() {
 
   return (
     <div>
-      <PageHeader title="Visitor Logbook" description="C.A — Compliance Logs" />
+      <PageHeader title="Visitor Logbook" description="Compliance Logs" />
       <LogFormWrapper title="Log a Visitor" formType="Visitor Logbook" onSubmit={() => onSubmit()} submitting={submitting}>
         <div className="grid grid-cols-2 gap-3">
           {[

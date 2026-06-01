@@ -119,7 +119,7 @@ function StockOrdersInner() {
 
   return (
     <div>
-      <PageHeader title="B — Stock Orders" description="Manage supplier orders by frequency">
+      <PageHeader title="Stock Orders" description="Manage supplier orders by frequency">
         {user?.role !== "staff" && (
           <Button size="sm" onClick={() => setAddOpen(true)}>
             <Plus className="h-4 w-4 mr-1" /> Add Order

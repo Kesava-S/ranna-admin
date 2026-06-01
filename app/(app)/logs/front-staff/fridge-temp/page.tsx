@@ -27,7 +27,7 @@ export default function FridgeTempPage() {
   })
   return (
     <div>
-      <PageHeader title="Fridge / Freezer Temp Log" description="C.B — Front Staff Logs" />
+      <PageHeader title="Fridge / Freezer Temp Log" description="Front Staff Logs" />
       <LogFormWrapper title="Temperature Recording" formType="Fridge/Freezer Temp Log" onSubmit={() => onSubmit()} submitting={sub}>
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1"><Label>Date</Label><Input type="date" {...register("date")} /></div>
