@@ -8,9 +8,9 @@ export interface AuthUser {
 }
 
 const STATIC_USERS: (AuthUser & { password: string })[] = [
-  { email: "admin@ranna.co.uk",   password: "admin123",   role: "admin",   name: "Alex Admin",   branch: null },
-  { email: "manager@ranna.co.uk", password: "manager123", role: "manager", name: "Maya Manager", branch: "Dalston" },
-  { email: "staff@ranna.co.uk",   password: "staff123",   role: "staff",   name: "Sam Staff",    branch: "Dalston" },
+  { email: "admin@ranna.co.uk",   password: "admin123",   role: "admin",   name: "Hamza",     branch: null },
+  { email: "manager@ranna.co.uk", password: "manager123", role: "manager", name: "Manager 1", branch: "Dalston" },
+  { email: "staff@ranna.co.uk",   password: "staff123",   role: "staff",   name: "Staff 1",   branch: "Dalston" },
 ]
 
 const STORAGE_KEY = "ranna_auth"
