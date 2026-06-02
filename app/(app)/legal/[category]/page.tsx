@@ -111,7 +111,7 @@ export default function LegalCategoryPage() {
 
   return (
     <div>
-      <PageHeader title={`A — ${categoryName}`} description={`${filtered.length} document(s) · ${missingDocs.length} missing`}>
+      <PageHeader title={categoryName} description={`${filtered.length} document(s) · ${missingDocs.length} missing`}>
         {user?.role !== "staff" && (
           <Button size="sm" onClick={() => setUploadOpen(true)}>
             <Upload className="h-4 w-4 mr-1" /> Upload Document

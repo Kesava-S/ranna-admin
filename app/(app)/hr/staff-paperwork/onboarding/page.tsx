@@ -18,9 +18,6 @@ export default function OnboardingPage() {
       <div className="grid gap-4">
         {visible.map(s => (
           <div key={s.id} className="border rounded-lg p-4 bg-white flex items-center gap-4 flex-wrap">
-            <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-              <span className="font-semibold text-primary text-sm">{s.name.charAt(0)}</span>
-            </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <p className="font-medium">{s.name}</p>

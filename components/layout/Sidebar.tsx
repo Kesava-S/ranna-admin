@@ -410,11 +410,6 @@ export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: 
         {(!collapsed || isMobile) ? (
           <div className="px-3 py-3">
             <div className="flex items-center gap-2.5">
-              <div className="h-8 w-8 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center shrink-0">
-                <span className="text-xs font-bold text-primary">
-                  {user?.name?.charAt(0).toUpperCase()}
-                </span>
-              </div>
               <div className="flex-1 min-w-0">
                 <p className="text-[0.8125rem] font-semibold text-white truncate">{user?.name}</p>
                 <span className={cn(
