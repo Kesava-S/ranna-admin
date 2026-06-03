@@ -3,7 +3,7 @@
 import { useState } from "react"
 import {
   Eye, ShoppingBag, Calendar, Upload,
-  FileText, FileImage, FileType2, ExternalLink, Download, Info,
+  FileText, FileImage, FileType2, ExternalLink, Download, Info, Loader2,
 } from "lucide-react"
 import { toast } from "sonner"
 import { useMockData } from "@/hooks/useMockData"
@@ -129,9 +129,41 @@ function ImageLightbox({ src, title, onClose }: { src: string; title: string; op
 
 // ── Order Dialog ──────────────────────────────────────────────────────────────
 function OrderDialog({ item, branch, onClose }: { item: DisplayItem; branch: string; open?: boolean; onClose: () => void }) {
-  const msg = encodeURIComponent(`Hi, we need to reorder the following display item for our ${branch} branch:\n\n• ${item.name} (Item D${item.num})\n\nPlease confirm availability and price. Thank you.`)
-  const waUrl  = `https://wa.me/?text=${msg}`
-  const mailTo = `mailto:?subject=Reorder: ${encodeURIComponent(item.name)}&body=${msg}`
+  const [sending, setSending] = useState(false)
+
+  const message = `Hi, we need to reorder the following display item for our ${branch} branch:\n\n• ${item.name} (Item D${item.num})\n\nPlease confirm availability and price. Thank you.`
+
+  const handleWhatsApp = async () => {
+    const base = process.env.NEXT_PUBLIC_N8N_WEBHOOK_URL
+    if (!base) {
+      toast.error("WhatsApp webhook URL not configured — add NEXT_PUBLIC_N8N_WEBHOOK_URL to .env.local")
+      return
+    }
+    const webhookUrl = base.replace(/\/$/, "") + "/order-service-display"
+
+    setSending(true)
+    try {
+      const res = await fetch(webhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          item_id:    `D${item.num}`,
+          item_name:  item.name,
+          category:   item.category,
+          branch,
+          message,
+        }),
+      })
+
+      if (!res.ok) throw new Error(`Webhook returned ${res.status}`)
+      toast.success("WhatsApp message sent via n8n")
+      onClose()
+    } catch (err) {
+      toast.error("Failed to send — check n8n webhook or network")
+    } finally {
+      setSending(false)
+    }
+  }
 
   return (
     <Dialog open onOpenChange={o => { if (!o) onClose() }}>
@@ -142,24 +174,25 @@ function OrderDialog({ item, branch, onClose }: { item: DisplayItem; branch: str
             Place a reorder for <span className="font-semibold">{item.name}</span> at {branch}.
           </DialogDescription>
         </DialogHeader>
-        <div className="rounded-lg bg-muted/40 border p-3 text-sm text-muted-foreground leading-relaxed">
-          <p className="font-medium text-foreground mb-1">Pre-filled message:</p>
-          <p>
-            Hi, we need to reorder: <strong>{item.name}</strong> (Item D{item.num}) for our <strong>{branch}</strong> branch.
-            Please confirm availability and price.
-          </p>
+        <div className="rounded-lg bg-muted/40 border p-3 text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
+          <p className="font-medium text-foreground mb-1">Message to be sent:</p>
+          <p>{message}</p>
         </div>
         <div className="flex gap-2 pt-1">
-          <a href={waUrl} target="_blank" rel="noopener noreferrer" className="flex-1">
-            <Button className="w-full bg-[#25D366] hover:bg-[#20bd59] text-white border-0" size="sm">
-              Send via WhatsApp
-            </Button>
-          </a>
-          <a href={mailTo} className="flex-1">
-            <Button variant="outline" className="w-full" size="sm">
-              Send via Email
-            </Button>
-          </a>
+          <Button
+            className="flex-1 bg-[#25D366] hover:bg-[#20bd59] text-white border-0"
+            size="sm"
+            disabled={sending}
+            onClick={handleWhatsApp}
+          >
+            {sending
+              ? <><Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />Sending…</>
+              : "Send via WhatsApp"
+            }
+          </Button>
+          <Button variant="outline" className="flex-1" size="sm" onClick={onClose}>
+            Cancel
+          </Button>
         </div>
       </DialogContent>
     </Dialog>
@@ -175,12 +208,19 @@ export default function StoreDisplayPage() {
   const [lightbox, setLightbox]             = useState<{ src: string; title: string } | null>(null)
   const [orderItem, setOrderItem]           = useState<{ item: DisplayItem; branch: string } | null>(null)
 
-  const getCheck = (itemId: string) =>
-    storeChecks[itemId] ?? { status: "Missing" as const, last_checked: "", photo: null }
+  const getCheck = (item: DisplayItem) => {
+    if (storeChecks[item.id]) return storeChecks[item.id]
+    const hasFiles = (item.files?.length ?? 0) > 0
+    return {
+      status:       (hasFiles ? "Displayed" : "Missing") as "Displayed" | "Missing" | "Needs Replacing",
+      last_checked: hasFiles ? "2026-05-28" : "",
+      photo:        null,
+    }
+  }
 
-  const displayed = DISPLAY_ITEMS.filter(i => getCheck(i.id).status === "Displayed").length
-  const missing   = DISPLAY_ITEMS.filter(i => getCheck(i.id).status === "Missing").length
-  const replacing = DISPLAY_ITEMS.filter(i => getCheck(i.id).status === "Needs Replacing").length
+  const displayed = DISPLAY_ITEMS.filter(i => getCheck(i).status === "Displayed").length
+  const missing   = DISPLAY_ITEMS.filter(i => getCheck(i).status === "Missing").length
+  const replacing = DISPLAY_ITEMS.filter(i => getCheck(i).status === "Needs Replacing").length
   const pct       = Math.round((displayed / DISPLAY_ITEMS.length) * 100)
 
   const handleSignoff = () => {
@@ -244,7 +284,7 @@ export default function StoreDisplayPage() {
                     </thead>
                     <tbody className="divide-y">
                       {DISPLAY_ITEMS.map(item => {
-                        const check = getCheck(item.id)
+                        const check = getCheck(item)
                         return (
                           <tr key={item.id} className="hover:bg-muted/20 transition-colors">
 

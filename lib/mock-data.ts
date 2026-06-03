@@ -235,16 +235,18 @@ export const STORE_ITEMS = [
 
 export type StoreItem = typeof STORE_ITEMS[number]
 
-export const STORE_CHECKS_DEFAULT: Record<string, { status: "Displayed" | "Missing" | "Needs Replacing"; last_checked: string; photo: string | null }> = Object.fromEntries(
-  STORE_ITEMS.map((item, i) => [
-    item.id,
-    {
-      status: i % 5 === 0 ? "Missing" : i % 7 === 0 ? "Needs Replacing" : "Displayed",
-      last_checked: "2026-05-15",
-      photo: null,
-    },
-  ])
-)
+type StoreCheckEntry = { status: "Displayed" | "Missing" | "Needs Replacing"; last_checked: string; photo: string | null }
+
+// Only explicit "Needs Replacing" overrides are stored here.
+// Items with no files default to "Missing", items with files default to "Displayed"
+// — that logic lives in the page's getCheck() function.
+export const STORE_CHECKS_DEFAULT: Record<string, StoreCheckEntry> = {
+  D6:  { status: "Needs Replacing", last_checked: "2026-05-28", photo: null }, // Staff Certificate — expired
+  D11: { status: "Needs Replacing", last_checked: "2026-05-28", photo: null }, // Staff Hygiene Rules — faded
+  D14: { status: "Needs Replacing", last_checked: "2026-05-28", photo: null }, // No Smoking — torn
+  D29: { status: "Needs Replacing", last_checked: "2026-05-28", photo: null }, // Allergy Poster Notice — old allergen list
+  D32: { status: "Needs Replacing", last_checked: "2026-05-28", photo: null }, // Food Safety Checklist — out of date
+}
 
 // ─── HR Policies ──────────────────────────────────────────────────────────────
 export const HR_POLICIES = [
