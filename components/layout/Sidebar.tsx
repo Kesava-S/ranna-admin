@@ -27,17 +27,87 @@ const NAV: NavItem[] = [
     label: "Legal & Compliance",
     icon: Scale,
     children: [
-      { label: "Company Information",        href: "/legal/company-information" },
-      { label: "Food Business Registration", href: "/legal/food-business-registration" },
-      { label: "Insurance",                  href: "/legal/insurance" },
-      { label: "Waste & Carrier",            href: "/legal/waste-carrier" },
-      { label: "Building H&S Certificates",  href: "/legal/building-hs-certificates" },
-      { label: "Banking & EPOS",             href: "/legal/banking-epos" },
-      { label: "Web & Copyright",            href: "/legal/web-copyright" },
-      { label: "Third Party Orders",         href: "/legal/third-party-orders" },
-      { label: "Suppliers & Vehicles",       href: "/legal/suppliers-vehicles" },
-      { label: "Utilities",                  href: "/legal/utilities" },
-      { label: "Licensing",                  href: "/legal/licensing" },
+      { label: "Company Information", href: "/legal/company-information" },
+      {
+        label: "Food Business Registration",
+        children: [
+          { label: "Inspection Report", href: "/legal/inspection-report" },
+          { label: "SFBB",              href: "/legal/sfbb" },
+          { label: "Allergy Document",  href: "/legal/allergy-document" },
+        ],
+      },
+      { label: "Insurance", href: "/legal/insurance" },
+      {
+        label: "Waste & Carrier",
+        children: [
+          { label: "Carrier Licence (General Contract)",   href: "/legal/waste-carrier-licence" },
+          { label: "Waste Transfer Note (General/Yearly)", href: "/legal/waste-transfer-general" },
+          { label: "Waste Transfer Note (Oil)",            href: "/legal/waste-transfer-oil" },
+          { label: "Cooking Oil Waste Carrier Licence",    href: "/legal/cooking-oil-waste" },
+        ],
+      },
+      {
+        label: "Building H&S Certificate",
+        children: [
+          { label: "Extraction & Cleaning Contract", href: "/legal/extraction-cleaning" },
+          { label: "Gas Safety Certificate",         href: "/legal/gas-safety" },
+          { label: "Boiler Servicing",               href: "/legal/boiler-servicing" },
+          { label: "Electrical Safety Certificate",  href: "/legal/electrical-safety" },
+          { label: "Fire Extinguisher Certificate",  href: "/legal/fire-extinguisher-cert" },
+          { label: "PAT Test",                       href: "/legal/pat-test" },
+          { label: "Fire Panel & Alarm",             href: "/legal/fire-panel" },
+          { label: "Emergency Light Test",           href: "/legal/emergency-light" },
+          { label: "Pest Control",                   href: "/legal/pest-control" },
+        ],
+      },
+      {
+        label: "Banking & EPOS",
+        children: [
+          { label: "Banking Details",      href: "/legal/banking-details" },
+          { label: "Card Machine Details", href: "/legal/card-machine" },
+          { label: "EPOS Information",     href: "/legal/epos-information" },
+        ],
+      },
+      {
+        label: "Website",
+        children: [
+          { label: "Web Hosting Information",  href: "/legal/web-hosting" },
+          { label: "Customer & Staff Website", href: "/legal/customer-staff-website" },
+        ],
+      },
+      { label: "Copyright", href: "/legal/copyright" },
+      {
+        label: "Third Party Orders",
+        children: [
+          { label: "Uber",        href: "/legal/third-party-uber" },
+          { label: "Just Eat",    href: "/legal/third-party-just-eat" },
+          { label: "Deliveroo",   href: "/legal/third-party-deliveroo" },
+          { label: "Chef Online", href: "/legal/third-party-chef-online" },
+        ],
+      },
+      { label: "Accountant Details", href: "/legal/accountant-details" },
+      { label: "Supplier Details",   href: "/legal/supplier-details" },
+      { label: "Vehicles",           href: "/legal/vehicles" },
+      {
+        label: "Maintenance",
+        children: [
+          { label: "Maintenance Contractor", href: "/legal/maintenance-contractor" },
+          { label: "CCTV",                   href: "/legal/cctv" },
+        ],
+      },
+      {
+        label: "Utilities",
+        children: [
+          { label: "Gas",            href: "/legal/utilities-gas" },
+          { label: "Electricity",    href: "/legal/utilities-electricity" },
+          { label: "Water",          href: "/legal/utilities-water" },
+          { label: "Telephone",      href: "/legal/utilities-telephone" },
+          { label: "Internet",       href: "/legal/utilities-internet" },
+          { label: "Mobile",         href: "/legal/utilities-mobile" },
+          { label: "Other (eg Sky)", href: "/legal/utilities-other" },
+        ],
+      },
+      { label: "Licensing", href: "/legal/licensing" },
     ],
   },
   {
@@ -58,25 +128,29 @@ const NAV: NavItem[] = [
         label: "Compliance Logs",
         icon: Shield,
         children: [
-          { label: "Visitor Logbook",               href: "/logs/compliance/visitor-logbook" },
-          { label: "Fire Drill Log",                href: "/logs/compliance/fire-drill" },
-          { label: "Alarm & Extinguisher",          href: "/logs/compliance/alarm-extinguisher" },
-          { label: "Emergency Lighting",            href: "/logs/compliance/emergency-lighting" },
-          { label: "Training Record",               href: "/logs/compliance/training-record" },
-          { label: "Equipment Maintenance",         href: "/logs/compliance/equipment-maintenance" },
-          { label: "Incident / Hazard / Complaint", href: "/logs/compliance/incident-hazard-complaint" },
+          { label: "Visitor Logbook",      href: "/logs/compliance/visitor-logbook" },
+          { label: "Fire Drill Log",        href: "/logs/compliance/fire-drill" },
+          { label: "Fire Extinguisher",     href: "/logs/compliance/alarm-extinguisher" },
+          { label: "Emergency Lighting",    href: "/logs/compliance/emergency-lighting" },
+          { label: "Training Record",       href: "/logs/compliance/training-record" },
+          { label: "Equipment Maintenance", href: "/logs/compliance/equipment-maintenance" },
+          { label: "Staff Accident Log",    href: "/logs/compliance/staff-accident" },
+          { label: "Accident & Incident",   href: "/logs/compliance/incident" },
+          { label: "Hazard Report",         href: "/logs/compliance/hazard" },
+          { label: "Customer Feedback & Complaint", href: "/logs/compliance/feedback" },
         ],
       },
       {
         label: "Front Staff Logs",
         icon: ClipboardCheck,
         children: [
-          { label: "Staff Sign In/Out",        href: "/logs/front-staff/sign-in-out" },
-          { label: "EOD Report",               href: "/logs/front-staff/eod-report" },
-          { label: "Driver Timesheets",        href: "/logs/front-staff/driver-timesheet" },
-          { label: "Fridge / Freezer Temp",    href: "/logs/front-staff/fridge-temp" },
-          { label: "SFBB Logs",                href: "/logs/front-staff/sfbb" },
-          { label: "Cleaning (Front)",         href: "/logs/front-staff/cleaning" },
+          { label: "Staff Rota",          href: "/logs/front-staff/staff-rota" },
+          { label: "Staff Sign In/Out",   href: "/logs/front-staff/sign-in-out" },
+          { label: "EOD Report",          href: "/logs/front-staff/eod-report" },
+          { label: "Driver Timesheets",   href: "/logs/front-staff/driver-timesheet" },
+          { label: "Salary Timesheet",    href: "/logs/front-staff/salary-timesheet" },
+          { label: "SFBB Logs",           href: "/logs/front-staff/sfbb" },
+          { label: "Daily Task List",     href: "/logs/front-staff/cleaning" },
         ],
       },
       {
@@ -106,11 +180,11 @@ const NAV: NavItem[] = [
         label: "HR Policies",
         icon: FileText,
         children: [
-          { label: "H&S Policies",            href: "/hr/policies?cat=hs" },
+          { label: "H&S Policies",             href: "/hr/policies?cat=hs" },
           { label: "Fire Safety & Evacuation", href: "/hr/policies?cat=fire" },
-          { label: "Equality & Diversity",    href: "/hr/policies?cat=equality" },
-          { label: "Staff Handbook",          href: "/hr/policies?cat=handbook" },
-          { label: "Risk Assessments",        href: "/hr/policies?cat=risk" },
+          { label: "Equality & Diversity",     href: "/hr/policies?cat=equality" },
+          { label: "Staff Handbook",           href: "/hr/policies?cat=handbook" },
+          { label: "Risk Assessments",         href: "/hr/policies?cat=risk" },
         ],
       },
       {
@@ -143,11 +217,12 @@ const NAV: NavItem[] = [
 ]
 
 // ── Accordion context ─────────────────────────────────────────────────────
-// Tracks one open label per depth level so opening a sibling auto-closes
-// the currently open one at the same depth.
+// Uses path strings (e.g. "Legal & Compliance/Waste & Carrier") so any item
+// at any depth can be independently open. Clicking a parent auto-opens all
+// descendant groups in one click.
 interface AccordionCtx {
-  isOpen: (depth: number, label: string) => boolean
-  toggle: (depth: number, label: string) => void
+  isOpen: (path: string) => boolean
+  toggle: (path: string, item: NavItem) => void
 }
 
 const AccordionContext = createContext<AccordionCtx>({
@@ -160,21 +235,37 @@ function isChildActive(item: NavItem, pathname: string): boolean {
   return item.children?.some(c => isChildActive(c, pathname)) ?? false
 }
 
-// Walk the tree on mount to pre-open whichever ancestors contain the active route
-function buildInitialOpenKeys(
-  items: NavItem[],
-  pathname: string,
-  depth = 0,
-  acc: Record<number, string> = {},
-): Record<number, string> {
-  for (const item of items) {
-    if (item.children && item.children.some(c => isChildActive(c, pathname))) {
-      acc[depth] = item.label
-      buildInitialOpenKeys(item.children, pathname, depth + 1, acc)
-      break
+// Collect all descendant group paths so they can be auto-opened with the parent
+function collectGroupPaths(item: NavItem, itemPath: string): string[] {
+  const paths: string[] = []
+  for (const child of item.children ?? []) {
+    if (child.children?.length) {
+      const childPath = `${itemPath}/${child.label}`
+      paths.push(childPath, ...collectGroupPaths(child, childPath))
     }
   }
-  return acc
+  return paths
+}
+
+// Walk the nav tree and open all ancestors + descendants of the active route
+function buildInitialOpenPaths(
+  items: NavItem[],
+  pathname: string,
+  prefix = "",
+): Set<string> {
+  const result = new Set<string>()
+  for (const item of items) {
+    if (!item.children) continue
+    const path = prefix ? `${prefix}/${item.label}` : item.label
+    if (item.children.some(c => isChildActive(c, pathname))) {
+      result.add(path)
+      // Auto-open descendant groups
+      for (const dp of collectGroupPaths(item, path)) result.add(dp)
+      // Recurse to also open the matched child group
+      for (const cp of buildInitialOpenPaths(item.children, pathname, path)) result.add(cp)
+    }
+  }
+  return result
 }
 
 // ── NavItemRow ────────────────────────────────────────────────────────────
@@ -183,19 +274,22 @@ function NavItemRow({
   depth = 0,
   collapsed,
   onClose,
+  parentPath = "",
 }: {
   item: NavItem
   depth?: number
   collapsed: boolean
   onClose?: () => void
+  parentPath?: string
 }) {
   const pathname = usePathname()
   const { isOpen, toggle } = useContext(AccordionContext)
 
+  const path = parentPath ? `${parentPath}/${item.label}` : item.label
   const active = item.href ? pathname.startsWith(item.href.split("?")[0]) : false
   const anyChildActive = isChildActive(item, pathname)
   const hasChildren = !!item.children?.length
-  const open = isOpen(depth, item.label)
+  const open = isOpen(path)
   const Icon = item.icon
 
   const pl = collapsed
@@ -210,7 +304,7 @@ function NavItemRow({
     return (
       <div>
         <button
-          onClick={() => toggle(depth, item.label)}
+          onClick={() => toggle(path, item)}
           title={collapsed ? item.label : undefined}
           className={cn(
             "w-full flex items-center gap-2.5 py-2 rounded-lg text-[0.8125rem] font-medium transition-all duration-150 group",
@@ -253,6 +347,7 @@ function NavItemRow({
                 depth={depth + 1}
                 collapsed={collapsed}
                 onClose={onClose}
+                parentPath={path}
               />
             ))}
           </div>
@@ -310,27 +405,29 @@ export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: 
   const { user, signOut } = useAuth()
   const pathname = usePathname()
 
-  // One open label per depth — accordion behaviour across all levels.
-  // Syncs with pathname so navigating to an unrelated page closes open sections.
-  const [openKeys, setOpenKeys] = useState<Record<number, string>>(
-    () => buildInitialOpenKeys(NAV, pathname)
+  const [openKeys, setOpenKeys] = useState<Set<string>>(
+    () => buildInitialOpenPaths(NAV, pathname)
   )
 
   useEffect(() => {
-    setOpenKeys(buildInitialOpenKeys(NAV, pathname))
+    setOpenKeys(buildInitialOpenPaths(NAV, pathname))
   }, [pathname])
 
   const accordion: AccordionCtx = {
-    isOpen: (depth, label) => openKeys[depth] === label,
-    toggle: (depth, label) => {
+    isOpen: (path) => openKeys.has(path),
+    toggle: (path, item) => {
       setOpenKeys(prev => {
-        const alreadyOpen = prev[depth] === label
-        // Keep depths shallower than this level; clear this depth and below
-        const next: Record<number, string> = {}
-        for (const [d, l] of Object.entries(prev)) {
-          if (Number(d) < depth) next[Number(d)] = l
+        const next = new Set(prev)
+        if (next.has(path)) {
+          // Close: remove this path and all descendants
+          for (const key of [...next]) {
+            if (key === path || key.startsWith(path + "/")) next.delete(key)
+          }
+        } else {
+          // Open: add this path + auto-open all descendant groups
+          next.add(path)
+          for (const dp of collectGroupPaths(item, path)) next.add(dp)
         }
-        if (!alreadyOpen) next[depth] = label
         return next
       })
     },
