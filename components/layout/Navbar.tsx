@@ -13,6 +13,7 @@ import { useBranch } from "@/hooks/useBranch"
 import { useNotifications } from "@/hooks/useNotifications"
 import { NotificationPanel } from "./NotificationPanel"
 import { cn } from "@/lib/utils"
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
 
 interface NavbarProps {
   onMobileMenuClick: () => void
@@ -23,6 +24,7 @@ export function Navbar({ onMobileMenuClick }: NavbarProps) {
   const { branches, selectedBranch, setSelectedBranch } = useBranch()
   const { unreadCount } = useNotifications()
   const [notifOpen, setNotifOpen] = useState(false)
+  const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false)
 
   return (
     <>
@@ -97,12 +99,22 @@ export function Navbar({ onMobileMenuClick }: NavbarProps) {
               <p className="text-xs text-muted-foreground capitalize">{user?.role}{user?.branch ? ` · ${user.branch}` : ""}</p>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={signOut} className="text-destructive">
+            <DropdownMenuItem onSelect={(e) => { e.preventDefault(); setConfirmLogoutOpen(true); }} className="text-destructive">
               Sign Out
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </header>
+
+      <ConfirmDialog
+        open={confirmLogoutOpen}
+        onOpenChange={setConfirmLogoutOpen}
+        onConfirm={signOut}
+        title="Confirm Logout"
+        description="Are you sure you want to log out of Ranna Admin?"
+        confirmLabel="Log Out"
+        destructive
+      />
 
       <NotificationPanel open={notifOpen} onClose={() => setNotifOpen(false)} />
     </>

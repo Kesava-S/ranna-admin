@@ -1,13 +1,16 @@
 "use client"
 
+import { useState } from "react"
 import { useAuth } from "@/hooks/useAuth"
 import { PageHeader } from "@/components/shared/PageHeader"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
 
 export default function SettingsPage() {
   const { user, signOut } = useAuth()
+  const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false)
   return (
     <div>
       <PageHeader title="Settings" description="Account and application settings" />
@@ -33,10 +36,20 @@ export default function SettingsPage() {
             </div>
           )}
           <div className="pt-2">
-            <Button variant="destructive" size="sm" onClick={signOut}>Sign Out</Button>
+            <Button variant="destructive" size="sm" onClick={() => setConfirmLogoutOpen(true)}>Sign Out</Button>
           </div>
         </CardContent>
       </Card>
+
+      <ConfirmDialog
+        open={confirmLogoutOpen}
+        onOpenChange={setConfirmLogoutOpen}
+        onConfirm={signOut}
+        title="Confirm Logout"
+        description="Are you sure you want to log out of Ranna Admin?"
+        confirmLabel="Log Out"
+        destructive
+      />
     </div>
   )
 }

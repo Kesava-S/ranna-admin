@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, Fragment } from "react"
 import { toast } from "sonner"
 import { useMockData } from "@/hooks/useMockData"
 import { useAuth } from "@/hooks/useAuth"
@@ -99,7 +99,7 @@ export default function DriverTimesheetPage() {
                 </thead>
                 <tbody>
                   {drivers.map((driver, dIdx) => (
-                    <>
+                    <Fragment key={dIdx}>
                       <tr key={`${dIdx}-a`} className="border-t-2 border-border">
                         <td rowSpan={2} className="border px-2 py-1 align-middle">
                           <Input
@@ -137,7 +137,7 @@ export default function DriverTimesheetPage() {
                           </td>
                         ))}
                       </tr>
-                    </>
+                    </Fragment>
                   ))}
                 </tbody>
               </table>

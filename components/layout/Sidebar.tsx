@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, createContext, useContext } from "react"
+import { useState, useEffect, createContext, useContext, useMemo } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
@@ -8,212 +8,302 @@ import {
   Users, GraduationCap, DollarSign, Megaphone, ChevronRight,
   ChevronLeft, Menu, UtensilsCrossed, LogOut, X, Shield,
   ClipboardCheck, ChefHat, Flame, AlertTriangle, FileText,
-  BarChart3, Briefcase,
+  BarChart3, Briefcase, Lock, Clock, ClipboardList, User,
+  ShieldCheck, Bell,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/hooks/useAuth"
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
 
 interface NavItem {
   label: string
   href?: string
   icon?: React.ElementType
   children?: NavItem[]
+  isComingSoon?: boolean
 }
 
-const NAV: NavItem[] = [
-  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+const NAV_STAFF: NavItem[] = [
   {
-    label: "Legal & Compliance",
-    icon: Scale,
+    label: "My Shift",
+    icon: Clock,
     children: [
-      { label: "Company Information", href: "/legal/company-information" },
-      {
-        label: "Food Business Registration",
-        children: [
-          { label: "Inspection Report", href: "/legal/inspection-report" },
-          { label: "SFBB",              href: "/legal/sfbb" },
-          { label: "Allergy Document",  href: "/legal/allergy-document" },
-        ],
-      },
-      { label: "Insurance", href: "/legal/insurance" },
-      {
-        label: "Waste & Carrier",
-        children: [
-          { label: "Carrier Licence (General Contract)",   href: "/legal/waste-carrier-licence" },
-          { label: "Waste Transfer Note (General/Yearly)", href: "/legal/waste-transfer-general" },
-          { label: "Waste Transfer Note (Oil)",            href: "/legal/waste-transfer-oil" },
-          { label: "Cooking Oil Waste Carrier Licence",    href: "/legal/cooking-oil-waste" },
-        ],
-      },
-      {
-        label: "Building H&S Certificate",
-        children: [
-          { label: "Extraction & Cleaning Contract", href: "/legal/extraction-cleaning" },
-          { label: "Gas Safety Certificate",         href: "/legal/gas-safety" },
-          { label: "Boiler Servicing",               href: "/legal/boiler-servicing" },
-          { label: "Electrical Safety Certificate",  href: "/legal/electrical-safety" },
-          { label: "Fire Extinguisher Certificate",  href: "/legal/fire-extinguisher-cert" },
-          { label: "PAT Test",                       href: "/legal/pat-test" },
-          { label: "Fire Panel & Alarm",             href: "/legal/fire-panel" },
-          { label: "Emergency Light Test",           href: "/legal/emergency-light" },
-          { label: "Pest Control",                   href: "/legal/pest-control" },
-        ],
-      },
-      {
-        label: "Banking & EPOS",
-        children: [
-          { label: "Banking Details",      href: "/legal/banking-details" },
-          { label: "Card Machine Details", href: "/legal/card-machine" },
-          { label: "EPOS Information",     href: "/legal/epos-information" },
-        ],
-      },
-      {
-        label: "Website",
-        children: [
-          { label: "Web Hosting Information",  href: "/legal/web-hosting" },
-          { label: "Customer & Staff Website", href: "/legal/customer-staff-website" },
-        ],
-      },
-      { label: "Copyright", href: "/legal/copyright" },
-      {
-        label: "Third Party Orders",
-        children: [
-          { label: "Uber",        href: "/legal/third-party-uber" },
-          { label: "Just Eat",    href: "/legal/third-party-just-eat" },
-          { label: "Deliveroo",   href: "/legal/third-party-deliveroo" },
-          { label: "Chef Online", href: "/legal/third-party-chef-online" },
-        ],
-      },
-      { label: "Accountant Details", href: "/legal/accountant-details" },
-      { label: "Supplier Details",   href: "/legal/supplier-details" },
-      { label: "Vehicles",           href: "/legal/vehicles" },
-      {
-        label: "Maintenance",
-        children: [
-          { label: "Maintenance Contractor", href: "/legal/maintenance-contractor" },
-          { label: "CCTV",                   href: "/legal/cctv" },
-        ],
-      },
-      {
-        label: "Utilities",
-        children: [
-          { label: "Gas",            href: "/legal/utilities-gas" },
-          { label: "Electricity",    href: "/legal/utilities-electricity" },
-          { label: "Water",          href: "/legal/utilities-water" },
-          { label: "Telephone",      href: "/legal/utilities-telephone" },
-          { label: "Internet",       href: "/legal/utilities-internet" },
-          { label: "Mobile",         href: "/legal/utilities-mobile" },
-          { label: "Other (eg Sky)", href: "/legal/utilities-other" },
-        ],
-      },
-      { label: "Licensing", href: "/legal/licensing" },
-    ],
+      { label: "Sign In / Sign Out", href: "/logs/front-staff/sign-in-out" },
+      { label: "My Rota", href: "/logs/front-staff/staff-rota" },
+    ]
   },
   {
-    label: "Stock Orders",
-    icon: ShoppingCart,
+    label: "Daily Logs",
+    icon: ClipboardList,
     children: [
-      { label: "Weekly Orders",      href: "/stock-orders?tab=Weekly" },
-      { label: "Fortnightly Orders", href: "/stock-orders?tab=Fortnightly" },
-      { label: "Quarterly Orders",   href: "/stock-orders?tab=Quarterly" },
-      { label: "Annual Orders",      href: "/stock-orders?tab=Annual" },
-    ],
+      { label: "Opening Checklist", href: "/logs/opening-checklist", isComingSoon: true },
+      { label: "Closing Checklist", href: "/logs/closing-checklist", isComingSoon: true },
+      { label: "End of Day Report (EOD)", href: "/logs/front-staff/eod-report" },
+      { label: "Fridge & Freezer Temp Log", href: "/logs/front-staff/fridge-temp" },
+      { label: "Cooking Temp Log", href: "/logs/kitchen/cooking-temp-check-log" },
+      { label: "Cooling Temp Log", href: "/logs/kitchen/cooling-method-temp-log" },
+      { label: "Daily Cleaning Checklist", href: "/logs/front-staff/cleaning" },
+      { label: "Weekly Cleaning Checklist", href: "/logs/weekly-cleaning", isComingSoon: true },
+      { label: "Deep Clean Log", href: "/logs/deep-clean", isComingSoon: true },
+      { label: "Delivery Checklist", href: "/logs/kitchen/delivery-temperature-log" },
+      { label: "Laundry Log", href: "/logs/kitchen/laundry-log" },
+      { label: "Driver Timesheet", href: "/logs/front-staff/driver-timesheet" },
+    ]
   },
-  {
-    label: "Log Folder",
-    icon: FolderOpen,
-    children: [
-      {
-        label: "Compliance Logs",
-        icon: Shield,
-        children: [
-          { label: "Visitor Logbook",      href: "/logs/compliance/visitor-logbook" },
-          { label: "Fire Drill Log",        href: "/logs/compliance/fire-drill" },
-          { label: "Fire Extinguisher",     href: "/logs/compliance/alarm-extinguisher" },
-          { label: "Emergency Lighting",    href: "/logs/compliance/emergency-lighting" },
-          { label: "Training Record",       href: "/logs/compliance/training-record" },
-          { label: "Equipment Maintenance", href: "/logs/compliance/equipment-maintenance" },
-          { label: "Staff Accident Log",    href: "/logs/compliance/staff-accident" },
-          { label: "Accident & Incident",   href: "/logs/compliance/incident" },
-          { label: "Hazard Report",         href: "/logs/compliance/hazard" },
-          { label: "Customer Feedback & Complaint", href: "/logs/compliance/feedback" },
-        ],
-      },
-      {
-        label: "Front Staff Logs",
-        icon: ClipboardCheck,
-        children: [
-          { label: "Staff Rota",          href: "/logs/front-staff/staff-rota" },
-          { label: "Staff Sign In/Out",   href: "/logs/front-staff/sign-in-out" },
-          { label: "EOD Report",          href: "/logs/front-staff/eod-report" },
-          { label: "Driver Timesheets",   href: "/logs/front-staff/driver-timesheet" },
-          { label: "Salary Timesheet",    href: "/logs/front-staff/salary-timesheet" },
-          { label: "SFBB Logs",           href: "/logs/front-staff/sfbb" },
-          { label: "Daily Task List",     href: "/logs/front-staff/cleaning" },
-        ],
-      },
-      {
-        label: "Kitchen Staff Logs",
-        icon: ChefHat,
-        children: [
-          { label: "Delivery Temperature Log", href: "/logs/kitchen/delivery-temperature-log" },
-          { label: "Cooking Temp Check Log",   href: "/logs/kitchen/cooking-temp-check-log" },
-          { label: "Cooling Method Temp Log",  href: "/logs/kitchen/cooling-method-temp-log" },
-          { label: "Laundry Log",              href: "/logs/kitchen/laundry-log" },
-        ],
-      },
-    ],
-  },
-  {
-    label: "Store Display",
-    icon: Store,
-    children: [
-      { label: "Poster & Signage Checklist", href: "/store-display" },
-    ],
-  },
-  {
-    label: "Human Resources",
-    icon: Users,
-    children: [
-      {
-        label: "HR Policies",
-        icon: FileText,
-        children: [
-          { label: "H&S Policies",             href: "/hr/policies?cat=hs" },
-          { label: "Fire Safety & Evacuation", href: "/hr/policies?cat=fire" },
-          { label: "Equality & Diversity",     href: "/hr/policies?cat=equality" },
-          { label: "Staff Handbook",           href: "/hr/policies?cat=handbook" },
-          { label: "Risk Assessments",         href: "/hr/policies?cat=risk" },
-        ],
-      },
-      {
-        label: "Staff Paperwork",
-        icon: Briefcase,
-        children: [
-          { label: "Job Roles & Descriptions", href: "/hr/staff-paperwork/job-roles" },
-          { label: "Onboarding",               href: "/hr/staff-paperwork/onboarding" },
-          { label: "Staff Contracts",          href: "/hr/staff-paperwork/contracts" },
-          { label: "HR Forms",                 href: "/hr/staff-paperwork/hr-forms" },
-        ],
-      },
-    ],
-  },
-  { label: "Finance",   href: "/finance",   icon: BarChart3 },
-  { label: "Marketing", href: "/marketing", icon: Megaphone },
   {
     label: "Training",
     icon: GraduationCap,
     children: [
-      { label: "All Staff",          href: "/training?role=All+Staff" },
-      { label: "Kitchen",            href: "/training?role=Kitchen" },
-      { label: "Front of House",     href: "/training?role=Front" },
-      { label: "Delivery Drivers",   href: "/training?role=Driver" },
-      { label: "Management",         href: "/training?role=Manager" },
-      { label: "Head Chefs",         href: "/training?role=Head+Chef" },
-      { label: "External Certified", href: "/training?role=External" },
-    ],
+      { label: "My Training Modules", href: "/training" },
+      { label: "Training Acknowledgement", href: "/training/acknowledgement", isComingSoon: true },
+    ]
   },
+  {
+    label: "My Forms",
+    icon: FileText,
+    children: [
+      { label: "Staff Forms (holiday, absence, shift swap, expense)", href: "/hr/staff-paperwork/hr-forms" },
+    ]
+  },
+  { label: "Notifications", href: "/notifications", icon: Bell },
+  { label: "My Profile", href: "/profile", icon: User, isComingSoon: true },
+]
+
+const NAV_MANAGER: NavItem[] = [
+  { label: "My Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  {
+    label: "My Store",
+    icon: Store,
+    children: [
+      { label: "Live Staff Attendance", href: "/store/live-attendance", isComingSoon: true },
+      { label: "Today's Checklists", href: "/store/todays-checklists", isComingSoon: true },
+      { label: "Daily Log Summary", href: "/store/daily-log-summary", isComingSoon: true },
+      { label: "EOD Reports", href: "/logs/front-staff/eod-report" },
+      { label: "Visitor Logbook", href: "/logs/compliance/visitor-logbook" },
+    ]
+  },
+  {
+    label: "Rota & Attendance",
+    icon: Clock,
+    children: [
+      { label: "Weekly Rota", href: "/rota/weekly", isComingSoon: true },
+      { label: "Sign In/Out History", href: "/rota/history", isComingSoon: true },
+      { label: "Timesheet Overview", href: "/logs/front-staff/salary-timesheet" },
+    ]
+  },
+  {
+    label: "Compliance",
+    icon: Shield,
+    children: [
+      { label: "Compliance Calendar", href: "/compliance" },
+      { label: "Fire Extinguisher Check", href: "/logs/compliance/alarm-extinguisher" },
+      { label: "Alarm & Smoke Log", href: "/compliance/alarm-smoke", isComingSoon: true },
+      { label: "Emergency Lighting Log", href: "/logs/compliance/emergency-lighting" },
+      { label: "Accident & Incident Report", href: "/logs/compliance/incident" },
+      { label: "Hazard Reporting Log", href: "/logs/compliance/hazard" },
+      { label: "Equipment Maintenance Log", href: "/logs/compliance/equipment-maintenance" },
+      { label: "Inventory Check", href: "/compliance/inventory", isComingSoon: true },
+    ]
+  },
+  {
+    label: "Stock & Orders",
+    icon: ShoppingCart,
+    children: [
+      { label: "Place New Order", href: "/stock-orders" },
+      { label: "Active Orders", href: "/orders" },
+      { label: "Confirm Deliveries", href: "/stock/confirm-deliveries", isComingSoon: true },
+      { label: "Order History", href: "/stock/order-history", isComingSoon: true },
+    ]
+  },
+  {
+    label: "Customer & Feedback",
+    icon: Megaphone,
+    children: [
+      { label: "Complaint Log", href: "/logs/compliance/complaint" },
+      { label: "Complaint History", href: "/feedback/complaint-history", isComingSoon: true },
+    ]
+  },
+  {
+    label: "Staff Management",
+    icon: Users,
+    children: [
+      { label: "Staff List", href: "/hr/staff-paperwork" },
+      { label: "Forms Inbox", href: "/staff/forms-inbox", isComingSoon: true },
+      { label: "Training Tracker", href: "/training" },
+      { label: "Assign Training", href: "/staff/assign-training", isComingSoon: true },
+    ]
+  },
+  {
+    label: "Documents",
+    icon: FolderOpen,
+    children: [
+      { label: "My Store Documents", href: "/documents" },
+      { label: "Certificate Status", href: "/documents/certificate-status", isComingSoon: true },
+    ]
+  },
+  {
+    label: "Reports",
+    icon: BarChart3,
+    children: [
+      { label: "Daily Log Summary", href: "/reports/daily-log-summary", isComingSoon: true },
+      { label: "Weekly Compliance Report", href: "/reports/weekly-compliance", isComingSoon: true },
+      { label: "Attendance Report", href: "/reports/attendance", isComingSoon: true },
+      { label: "EOD Report History", href: "/reports/eod-history", isComingSoon: true },
+    ]
+  },
+  {
+    label: "My Profile",
+    icon: User,
+    children: [
+      { label: "My Attendance", href: "/profile/attendance", isComingSoon: true },
+      { label: "My Rota", href: "/profile/rota", isComingSoon: true },
+      { label: "My Forms", href: "/profile/forms", isComingSoon: true },
+      { label: "My Training", href: "/profile/training", isComingSoon: true },
+    ]
+  }
+]
+
+const NAV_OWNER: NavItem[] = [
+  { label: "My Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  {
+    label: "Stores",
+    icon: Store,
+    children: [
+      { label: "All Stores", href: "/stores/all", isComingSoon: true },
+      { label: "Add / Edit Store", href: "/stores/edit", isComingSoon: true },
+      { label: "New Store Onboarding", href: "/stores/onboarding", isComingSoon: true },
+    ]
+  },
+  {
+    label: "Document Vault",
+    icon: FolderOpen,
+    children: [
+      { label: "Upload Documents", href: "/documents" },
+      { label: "Expiry Tracker", href: "/documents/expiry-tracker", isComingSoon: true },
+      { label: "Documents by Store", href: "/documents/by-store", isComingSoon: true },
+      { label: "Documents by Category", href: "/documents/by-category", isComingSoon: true },
+    ]
+  },
+  {
+    label: "Business Information",
+    icon: Briefcase,
+    children: [
+      { label: "Company Details", href: "/legal/company-information" },
+      { label: "Lease & Property", href: "/business/lease-property", isComingSoon: true },
+      { label: "Banking & EPOS", href: "/business/banking-epos", isComingSoon: true },
+      { label: "Third Party Platforms", href: "/business/third-party", isComingSoon: true },
+      { label: "Supplier Directory", href: "/legal/supplier-details" },
+      { label: "Vehicle Management", href: "/legal/vehicles" },
+      { label: "Utilities", href: "/legal/utilities-gas" },
+      { label: "Accountant Details", href: "/legal/accountant-details" },
+      { label: "Legal Representation", href: "/business/legal-rep", isComingSoon: true },
+      { label: "Licensing", href: "/legal/licensing" },
+      { label: "Website & Digital", href: "/business/website-digital", isComingSoon: true },
+      { label: "Maintenance Contractors", href: "/legal/maintenance-contractor" },
+    ]
+  },
+  {
+    label: "Compliance",
+    icon: Shield,
+    children: [
+      { label: "Compliance Calendar", href: "/compliance" },
+      { label: "Annual Policy Review", href: "/compliance/annual-policy", isComingSoon: true },
+      { label: "Fire Drill Log", href: "/logs/compliance/fire-drill" },
+      { label: "Cross-Store Status", href: "/compliance/cross-store", isComingSoon: true },
+      { label: "Certificate Renewal Tracker", href: "/compliance/renewal-tracker", isComingSoon: true },
+    ]
+  },
+  {
+    label: "HR & People",
+    icon: Users,
+    children: [
+      { label: "Staff Records", href: "/hr/staff-paperwork" },
+      { label: "Recruitment", href: "/hr/recruitment", isComingSoon: true },
+      { label: "Onboarding Tracker", href: "/hr/staff-paperwork/onboarding" },
+      { label: "HR Policy Library", href: "/hr/policies" },
+      { label: "Risk Assessment Library", href: "/hr/policies?cat=risk" },
+      { label: "Disciplinary & HR Cases", href: "/hr/disciplinary", isComingSoon: true },
+      { label: "Certified Training Tracker", href: "/hr/certified-training", isComingSoon: true },
+    ]
+  },
+  {
+    label: "Rota & Attendance",
+    icon: Clock,
+    children: [
+      { label: "All Stores Attendance", href: "/rota/all-stores", isComingSoon: true },
+      { label: "Cross-Store Timesheets", href: "/rota/cross-store", isComingSoon: true },
+      { label: "Absence Patterns", href: "/rota/absence-patterns", isComingSoon: true },
+    ]
+  },
+  {
+    label: "Stock & Orders",
+    icon: ShoppingCart,
+    children: [
+      { label: "All Active Orders", href: "/orders" },
+      { label: "Order History by Store", href: "/stock-orders" },
+      { label: "Supplier Patterns", href: "/stock/supplier-patterns", isComingSoon: true },
+    ]
+  },
+  {
+    label: "Finance",
+    icon: DollarSign,
+    children: [
+      { label: "Financial Records", href: "/finance" },
+      { label: "Payroll Overview", href: "/finance/payroll", isComingSoon: true },
+      { label: "Expense Management", href: "/finance/expense", isComingSoon: true },
+      { label: "Financial Reports", href: "/finance/reports", isComingSoon: true },
+    ]
+  },
+  {
+    label: "Marketing",
+    icon: Megaphone,
+    children: [
+      { label: "Materials Library", href: "/marketing" },
+      { label: "Promotions Management", href: "/marketing/promotions", isComingSoon: true },
+      { label: "Letterheads & Pamphlets", href: "/marketing/letterheads", isComingSoon: true },
+    ]
+  },
+  {
+    label: "Training",
+    icon: GraduationCap,
+    children: [
+      { label: "Training Completion (All Stores)", href: "/training" },
+      { label: "Certified Training Expiry", href: "/training/certified-expiry", isComingSoon: true },
+      { label: "Assign Training", href: "/training/assign", isComingSoon: true },
+    ]
+  },
+  {
+    label: "Users & Access",
+    icon: ShieldCheck,
+    children: [
+      { label: "User Management", href: "/users/management", isComingSoon: true },
+      { label: "Role Configuration", href: "/users/roles", isComingSoon: true },
+      { label: "Access Level Control", href: "/users/access", isComingSoon: true },
+      { label: "Store Assignment", href: "/users/store-assignment", isComingSoon: true },
+    ]
+  },
+  {
+    label: "Reports",
+    icon: BarChart3,
+    children: [
+      { label: "Compliance Report", href: "/reports/compliance", isComingSoon: true },
+      { label: "Attendance Report", href: "/reports/attendance", isComingSoon: true },
+      { label: "Training Completion Report", href: "/reports/training", isComingSoon: true },
+      { label: "Document Expiry Report", href: "/reports/doc-expiry", isComingSoon: true },
+      { label: "Financial Summary", href: "/reports/financial-summary", isComingSoon: true },
+      { label: "Order & Stock Report", href: "/reports/order-stock", isComingSoon: true },
+    ]
+  },
+  {
+    label: "My Profile",
+    icon: User,
+    children: [
+      { label: "Personal Details", href: "/profile/personal", isComingSoon: true },
+      { label: "Login & Security", href: "/profile/security", isComingSoon: true },
+      { label: "Notification Preferences", href: "/profile/notifications", isComingSoon: true },
+    ]
+  }
 ]
 
 // ── Accordion context ─────────────────────────────────────────────────────
@@ -357,6 +447,38 @@ function NavItemRow({
   }
 
   // Leaf link
+  if (item.isComingSoon) {
+    return (
+      <div
+        title={collapsed ? `${item.label} (Coming Soon)` : undefined}
+        className={cn(
+          "flex items-center gap-2.5 py-[0.4375rem] rounded-lg text-[0.8125rem] font-medium transition-all duration-150 text-slate-600 cursor-not-allowed",
+          pl
+        )}
+      >
+        {Icon && depth === 0 && (
+          <Icon className="h-4 w-4 shrink-0 text-slate-700" />
+        )}
+        {depth === 1 && !collapsed && (
+          <span className="h-1.5 w-1.5 rounded-full shrink-0 bg-slate-800" />
+        )}
+        {depth === 2 && !collapsed && (
+          <span className="h-1 w-1 rounded-full shrink-0 bg-slate-800" />
+        )}
+        {!collapsed && <span className="truncate flex-1 text-left text-slate-500">{item.label}</span>}
+        {!collapsed && (
+          <Lock className="h-3 w-3 text-slate-600 shrink-0 ml-auto" />
+        )}
+        {collapsed && depth === 0 && Icon && (
+          <div className="relative">
+            <Icon className="h-4 w-4 text-slate-700" />
+            <Lock className="h-2 w-2 text-slate-600 absolute -bottom-0.5 -right-0.5 bg-[#0f1117] rounded-full" />
+          </div>
+        )}
+      </div>
+    )
+  }
+
   return (
     <Link
       href={item.href!}
@@ -404,14 +526,31 @@ interface SidebarProps {
 export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: SidebarProps) {
   const { user, signOut } = useAuth()
   const pathname = usePathname()
+  const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false)
 
-  const [openKeys, setOpenKeys] = useState<Set<string>>(
-    () => buildInitialOpenPaths(NAV, pathname)
-  )
+  // Set rendering flag for auth proxy
+  if (typeof window !== "undefined") {
+    (window as any).__isSidebarRendering = true
+  }
+
+  const navItems = useMemo(() => {
+    if (user?.role === "owner") return NAV_OWNER
+    if (user?.role === "manager") return NAV_MANAGER
+    return NAV_STAFF
+  }, [user?.role])
+
+  const [openKeys, setOpenKeys] = useState<Set<string>>(new Set())
 
   useEffect(() => {
-    setOpenKeys(buildInitialOpenPaths(NAV, pathname))
-  }, [pathname])
+    setOpenKeys(buildInitialOpenPaths(navItems, pathname))
+  }, [pathname, navItems])
+
+  // Reset rendering flag on layout effect
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      (window as any).__isSidebarRendering = false
+    }
+  })
 
   const accordion: AccordionCtx = {
     isOpen: (path) => openKeys.has(path),
@@ -434,7 +573,7 @@ export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: 
   }
 
   const roleColor: Record<string, string> = {
-    admin:   "bg-emerald-500/20 text-emerald-200",
+    owner:   "bg-emerald-500/20 text-emerald-200",
     manager: "bg-emerald-700/20 text-emerald-400",
     staff:   "bg-slate-500/20 text-slate-300",
   }
@@ -484,7 +623,7 @@ export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: 
           [&::-webkit-scrollbar-track]:bg-transparent
           [&::-webkit-scrollbar-thumb]:bg-slate-700
           [&::-webkit-scrollbar-thumb]:rounded-full">
-          {NAV.map((item) => {
+          {navItems.map((item) => {
             const showDivider = item.label === "Finance"
             return (
               <div key={item.label}>
@@ -519,7 +658,7 @@ export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: 
               <Button
                 variant="ghost" size="icon"
                 className="h-7 w-7 text-slate-500 hover:text-white hover:bg-slate-800 shrink-0"
-                onClick={signOut}
+                onClick={() => setConfirmLogoutOpen(true)}
                 title="Sign Out"
               >
                 <LogOut className="h-3.5 w-3.5" />
@@ -531,7 +670,7 @@ export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: 
             <Button
               variant="ghost" size="icon"
               className="h-8 w-8 text-slate-500 hover:text-white hover:bg-slate-800"
-              onClick={signOut}
+              onClick={() => setConfirmLogoutOpen(true)}
               title="Sign Out"
             >
               <LogOut className="h-4 w-4" />
@@ -552,6 +691,15 @@ export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: 
           <div className="relative flex h-full">{inner(true)}</div>
         </div>
       )}
+      <ConfirmDialog
+        open={confirmLogoutOpen}
+        onOpenChange={setConfirmLogoutOpen}
+        onConfirm={signOut}
+        title="Confirm Logout"
+        description="Are you sure you want to log out of Ranna Admin?"
+        confirmLabel="Log Out"
+        destructive
+      />
     </>
   )
 }
