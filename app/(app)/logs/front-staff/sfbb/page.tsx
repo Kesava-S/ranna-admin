@@ -168,6 +168,14 @@ function ReviewTab() {
   return (
     <LogFormWrapper title="4-Weekly Review" formType="SFBB 4-Weekly Review" onSubmit={() => handleSubmit(onSubmit)()} submitting={sub}>
       <div className="space-y-4">
+        <div className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 leading-relaxed">
+          Take some time to walk around the kitchen and observe whether safe methods are being followed.
+          Write details of any problems below and what you did about it. Also look back over the past 4 weeks'
+          diary entries — if you had a serious problem, or the same thing went wrong three times or more, make
+          a note of it here, find out why and record what you did to resolve it.{" "}
+          <strong>Please remember: this review requires completion even if no problems have been found.</strong>
+        </div>
+
         <div className="space-y-2">
           <Label>Did you observe any problems or did the same issue occur in the diary three times or more?</Label>
           <div className="flex gap-4">
@@ -180,18 +188,18 @@ function ReviewTab() {
           </div>
         </div>
 
-        {problemsObserved === "yes" && (
-          <div className="grid grid-cols-2 gap-3 p-3 rounded-lg border bg-muted/20">
-            <div className="space-y-1">
-              <Label>Details</Label>
-              <Textarea rows={3} {...register("problem_details")} placeholder="Describe the problem..." />
-            </div>
-            <div className="space-y-1">
-              <Label>What Did You Do?</Label>
-              <Textarea rows={3} {...register("what_did_you_do")} placeholder="Actions taken..." />
-            </div>
+        <div className="grid grid-cols-2 gap-3 rounded-lg border overflow-hidden">
+          <div className="px-3 py-2 bg-muted/50 border-b col-span-2 grid grid-cols-2">
+            <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Details</span>
+            <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">What Did You Do About It?</span>
           </div>
-        )}
+          <div className="px-3 pb-3">
+            <Textarea rows={4} {...register("problem_details")} placeholder="Describe any problems observed..." />
+          </div>
+          <div className="px-3 pb-3">
+            <Textarea rows={4} {...register("what_did_you_do")} placeholder="Actions taken to resolve..." />
+          </div>
+        </div>
 
         <div className="space-y-2">
           <p className="text-sm font-semibold">Safe Method Check List</p>

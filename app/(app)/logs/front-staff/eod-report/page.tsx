@@ -52,16 +52,16 @@ type F = z.infer<typeof schema>
 
 function EodRow({ label, totalReg, ordersReg }: { label: string; totalReg: object; ordersReg: object }) {
   return (
-    <tr className="border-b last:border-0">
-      <td className="py-2 pr-3 text-sm font-medium whitespace-nowrap w-40">{label}</td>
-      <td className="py-2 pr-2">
-        <div className="flex items-center gap-1">
-          <span className="text-sm text-muted-foreground">£</span>
+    <tr className="hover:bg-muted/20 transition-colors">
+      <td className="px-3 py-2.5 text-sm font-medium whitespace-nowrap w-44">{label}</td>
+      <td className="px-3 py-2">
+        <div className="flex items-center gap-1.5">
+          <span className="text-sm text-muted-foreground shrink-0">£</span>
           <Input className="h-8 text-sm" placeholder="0.00" {...(totalReg as object)} />
         </div>
       </td>
-      <td className="py-2">
-        <Input className="h-8 text-sm" type="number" placeholder="0" {...(ordersReg as object)} />
+      <td className="px-3 py-2 pr-4">
+        <Input className="h-8 text-sm w-24" type="number" placeholder="0" min="0" {...(ordersReg as object)} />
       </td>
     </tr>
   )
@@ -130,7 +130,7 @@ export default function EodReportPage() {
                     <th className="text-left px-3 py-2 text-xs font-medium">Orders (#)</th>
                   </tr>
                 </thead>
-                <tbody className="px-3">
+                <tbody className="divide-y divide-border">
                   {CHANNELS.map(c => (
                     <EodRow
                       key={c.key}
