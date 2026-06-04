@@ -157,9 +157,10 @@ const NAV: NavItem[] = [
         label: "Kitchen Staff Logs",
         icon: ChefHat,
         children: [
-          { label: "Delivery Temperature Log", href: "/logs/kitchen/delivery-checklist" },
-          { label: "Cooking & Cooling Temps", href: "/logs/kitchen/cooking-cooling" },
-          { label: "Laundry Log",             href: "/logs/kitchen/laundry" },
+          { label: "Delivery Temperature Log", href: "/logs/kitchen/delivery-temperature-log" },
+          { label: "Cooking Temp Check Log",   href: "/logs/kitchen/cooking-temp-check-log" },
+          { label: "Cooling Method Temp Log",  href: "/logs/kitchen/cooling-method-temp-log" },
+          { label: "Laundry Log",              href: "/logs/kitchen/laundry-log" },
         ],
       },
     ],

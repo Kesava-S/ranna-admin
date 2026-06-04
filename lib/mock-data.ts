@@ -31,27 +31,77 @@ export const DOCUMENTS = [
 export type Document = typeof DOCUMENTS[number]
 
 // ─── Logs ─────────────────────────────────────────────────────────────────────
+function daysAgo(n: number) {
+  const d = new Date()
+  d.setDate(d.getDate() - n)
+  return d.toISOString().split("T")[0]
+}
+
 export const LOGS = [
   { id: "log1",  branch: "Dalston",       form_type: "Visitor Logbook",             submitted_by: "Sam Staff",    date: "2026-06-01", data: { visitor_name: "James Thornton", company: "EHO", purpose: "Inspection", time_in: "09:00", time_out: "11:00" } },
   { id: "log2",  branch: "Bow",           form_type: "Fire Drill Log",              submitted_by: "Maya Manager", date: "2026-05-30", data: { participants: "12", duration: "8 mins", issues: "None" } },
   { id: "log3",  branch: "Dalston",       form_type: "Alarm Log",                   submitted_by: "Sam Staff",    date: "2026-05-29", data: { type: "Smoke", result: "Pass", tested_by: "Sam Staff" } },
   { id: "log4",  branch: "Southwoodford", form_type: "Fridge/Freezer Temp Log",     submitted_by: "Alex Admin",   date: "2026-06-01", data: { unit: "Main Fridge", am_temp: "3°C", pm_temp: "4°C", in_range: "Yes" } },
   { id: "log5",  branch: "Old Kent Road", form_type: "EOD Report",                  submitted_by: "Maya Manager", date: "2026-05-31", data: { cash_total: "£1,240", staff_count: "5", issues: "None" } },
-  { id: "log6",  branch: "Walthamstow",   form_type: "Cooking Temp Log",            submitted_by: "Sam Staff",    date: "2026-06-01", data: { dish: "Chicken Tikka", target: "75°C", actual: "78°C", cook: "Ahmed Ali" } },
-  { id: "log7",  branch: "Dalston",       form_type: "Delivery Checklist",          submitted_by: "Sam Staff",    date: "2026-06-01", data: { supplier: "London Fresh", temp: "3°C", condition: "Good", signed_by: "Sam Staff" } },
   { id: "log8",  branch: "Bow",           form_type: "Cleaning Log (Front)",        submitted_by: "Maya Manager", date: "2026-05-31", data: { area: "Front of house", completed: "Yes", signed_by: "Maya Manager" } },
   { id: "log9",  branch: "Southwoodford", form_type: "Hazard Report",               submitted_by: "Alex Admin",   date: "2026-05-28", data: { location: "Kitchen", description: "Wet floor", risk: "Medium", action: "Wet floor sign placed" } },
   { id: "log10", branch: "Old Kent Road", form_type: "Staff Sign In/Out",           submitted_by: "Maya Manager", date: "2026-06-01", data: { name: "John Smith", role: "Chef", time_in: "08:00", time_out: "16:00" } },
   { id: "log11", branch: "Walthamstow",   form_type: "SFBB Opening/Closing",        submitted_by: "Sam Staff",    date: "2026-06-01", data: { type: "Opening", signed_by: "Sam Staff" } },
   { id: "log12", branch: "Dalston",       form_type: "Extinguisher Check",          submitted_by: "Sam Staff",    date: "2026-05-27", data: { location: "Kitchen", tampered: "No", condition: "Good", initials: "SS" } },
   { id: "log13", branch: "Bow",           form_type: "Emergency Lighting Log",      submitted_by: "Maya Manager", date: "2026-05-25", data: { tested_by: "Maya Manager", result: "Pass", notes: "All units functional" } },
-  { id: "log14", branch: "Southwoodford", form_type: "Cooling Method Log",          submitted_by: "Alex Admin",   date: "2026-05-30", data: { dish: "Rice", start_time: "14:00", temp_90min: "35°C", temp_4hr: "8°C", method: "Blast chiller" } },
-  { id: "log15", branch: "Old Kent Road", form_type: "Laundry Log",                 submitted_by: "Maya Manager", date: "2026-05-30", data: { items_sent: "12 aprons", items_returned: "10 aprons", supplier: "CleanCo" } },
   { id: "log16", branch: "Walthamstow",   form_type: "Incident/Accident Log",       submitted_by: "Sam Staff",    date: "2026-05-29", data: { person: "Staff member", type: "Minor burn", action: "First aid applied" } },
   { id: "log17", branch: "Dalston",       form_type: "Driver Timesheet",            submitted_by: "Sam Staff",    date: "2026-06-01", data: { driver: "Karim Diallo", start: "17:00", end: "22:00", orders: "24" } },
   { id: "log18", branch: "Bow",           form_type: "Customer Complaint Log",      submitted_by: "Maya Manager", date: "2026-05-28", data: { complaint: "Long wait time", action: "Apology and discount voucher", resolved: "Yes" } },
   { id: "log19", branch: "Southwoodford", form_type: "Training Record Log",         submitted_by: "Alex Admin",   date: "2026-05-20", data: { staff: "New joiner", training: "Food safety induction", completed_by: "Head Chef" } },
   { id: "log20", branch: "Old Kent Road", form_type: "Equipment Maintenance Log",   submitted_by: "Maya Manager", date: "2026-05-22", data: { equipment: "Commercial oven", issue: "Temperature calibration", action: "Engineer called" } },
+
+  // CC.1 Delivery Temperature Log (8 entries)
+  { id: "cc1_1", branch: "Dalston", form_type: "Delivery Temperature Log", submitted_by: "MA", date: daysAgo(5), data: { date: daysAgo(5), supplier: "R", other_supplier: "", time: "09:15", food_items: "Basmati rice, flour, oil", frozen_temp: "n/a", frozen_temp_val: "", chilled_temp: "Pass", chilled_temp_val: "3°C", condition: "Good", action_taken: "", checked_by: "MA" } },
+  { id: "cc1_2", branch: "Dalston", form_type: "Delivery Temperature Log", submitted_by: "MA", date: daysAgo(5), data: { date: daysAgo(5), supplier: "V", other_supplier: "", time: "10:30", food_items: "Onions, tomatoes, coriander", frozen_temp: "n/a", frozen_temp_val: "", chilled_temp: "Pass", chilled_temp_val: "4°C", condition: "Good", action_taken: "", checked_by: "MA" } },
+  { id: "cc1_3", branch: "Dalston", form_type: "Delivery Temperature Log", submitted_by: "TH", date: daysAgo(3), data: { date: daysAgo(3), supplier: "R", other_supplier: "", time: "09:00", food_items: "Chicken portions, lamb", frozen_temp: "Pass", frozen_temp_val: "-20°C", chilled_temp: "Pass", chilled_temp_val: "2°C", condition: "Good", action_taken: "", checked_by: "TH" } },
+  { id: "cc1_4", branch: "Dalston", form_type: "Delivery Temperature Log", submitted_by: "TH", date: daysAgo(3), data: { date: daysAgo(3), supplier: "IB", other_supplier: "", time: "11:15", food_items: "Cleaning supplies, detergent", frozen_temp: "n/a", frozen_temp_val: "", chilled_temp: "n/a", chilled_temp_val: "", condition: "Good", action_taken: "", checked_by: "TH" } },
+  { id: "cc1_5", branch: "Dalston", form_type: "Delivery Temperature Log", submitted_by: "MA", date: daysAgo(1), data: { date: daysAgo(1), supplier: "V", other_supplier: "", time: "08:45", food_items: "Baby carrots, peppers, spinach", frozen_temp: "n/a", frozen_temp_val: "", chilled_temp: "Fail", chilled_temp_val: "9°C", condition: "Not Good", action_taken: "Delivery rejected — temp above safe range. Supplier informed. Items returned.", checked_by: "MA" } },
+  { id: "cc1_6", branch: "Dalston", form_type: "Delivery Temperature Log", submitted_by: "MA", date: daysAgo(1), data: { date: daysAgo(1), supplier: "R", other_supplier: "", time: "09:30", food_items: "Quorn mince, butter", frozen_temp: "Pass", frozen_temp_val: "-19°C", chilled_temp: "Pass", chilled_temp_val: "3°C", condition: "Good", action_taken: "", checked_by: "MA" } },
+  { id: "cc1_7", branch: "Dalston", form_type: "Delivery Temperature Log", submitted_by: "SC", date: daysAgo(0), data: { date: daysAgo(0), supplier: "R", other_supplier: "", time: "09:10", food_items: "Rice, lentils, spices", frozen_temp: "n/a", frozen_temp_val: "", chilled_temp: "Pass", chilled_temp_val: "4°C", condition: "Good", action_taken: "", checked_by: "SC" } },
+  { id: "cc1_8", branch: "Dalston", form_type: "Delivery Temperature Log", submitted_by: "SC", date: daysAgo(0), data: { date: daysAgo(0), supplier: "IM", other_supplier: "", time: "10:00", food_items: "Cooking oil 5L x4, ghee", frozen_temp: "n/a", frozen_temp_val: "", chilled_temp: "n/a", chilled_temp_val: "", condition: "Good", action_taken: "", checked_by: "SC" } },
+
+  // CC.2 Cooking Temp Check Log (14 entries)
+  { id: "cc2_1",  branch: "Dalston", form_type: "Cooking Temp Check Log", submitted_by: "RA", date: daysAgo(0), data: { date: daysAgo(0), food: "C", time: "12:30", core_temp: 78, corrective_action: "Probe sanitised before use", signed: "RA" } },
+  { id: "cc2_2",  branch: "Dalston", form_type: "Cooking Temp Check Log", submitted_by: "RA", date: daysAgo(0), data: { date: daysAgo(0), food: "M", time: "12:45", core_temp: 82, corrective_action: "Probe sanitised", signed: "RA" } },
+  { id: "cc2_3",  branch: "Dalston", form_type: "Cooking Temp Check Log", submitted_by: "RA", date: daysAgo(0), data: { date: daysAgo(0), food: "D", time: "13:00", core_temp: 96, corrective_action: "", signed: "RA" } },
+  { id: "cc2_4",  branch: "Dalston", form_type: "Cooking Temp Check Log", submitted_by: "MA", date: daysAgo(1), data: { date: daysAgo(1), food: "C", time: "12:20", core_temp: 76, corrective_action: "Probe sanitised", signed: "MA" } },
+  { id: "cc2_5",  branch: "Dalston", form_type: "Cooking Temp Check Log", submitted_by: "MA", date: daysAgo(1), data: { date: daysAgo(1), food: "S", time: "12:40", core_temp: 88, corrective_action: "", signed: "MA" } },
+  { id: "cc2_6",  branch: "Dalston", form_type: "Cooking Temp Check Log", submitted_by: "MA", date: daysAgo(1), data: { date: daysAgo(1), food: "P", time: "13:10", core_temp: 92, corrective_action: "", signed: "MA" } },
+  { id: "cc2_7",  branch: "Dalston", form_type: "Cooking Temp Check Log", submitted_by: "TH", date: daysAgo(2), data: { date: daysAgo(2), food: "C", time: "12:15", core_temp: 63, corrective_action: "Recooking required — temperature below minimum. Chicken recooked to 78°C.", signed: "TH" } },
+  { id: "cc2_8",  branch: "Dalston", form_type: "Cooking Temp Check Log", submitted_by: "TH", date: daysAgo(2), data: { date: daysAgo(2), food: "M", time: "12:50", core_temp: 80, corrective_action: "Probe sanitised", signed: "TH" } },
+  { id: "cc2_9",  branch: "Dalston", form_type: "Cooking Temp Check Log", submitted_by: "SC", date: daysAgo(3), data: { date: daysAgo(3), food: "C", time: "12:30", core_temp: 77, corrective_action: "Probe sanitised", signed: "SC" } },
+  { id: "cc2_10", branch: "Dalston", form_type: "Cooking Temp Check Log", submitted_by: "SC", date: daysAgo(3), data: { date: daysAgo(3), food: "V", time: "12:45", core_temp: 85, corrective_action: "", signed: "SC" } },
+  { id: "cc2_11", branch: "Dalston", form_type: "Cooking Temp Check Log", submitted_by: "SC", date: daysAgo(3), data: { date: daysAgo(3), food: "D", time: "13:00", core_temp: 94, corrective_action: "", signed: "SC" } },
+  { id: "cc2_12", branch: "Dalston", form_type: "Cooking Temp Check Log", submitted_by: "MA", date: daysAgo(4), data: { date: daysAgo(4), food: "C", time: "12:20", core_temp: 79, corrective_action: "Probe sanitised", signed: "MA" } },
+  { id: "cc2_13", branch: "Dalston", form_type: "Cooking Temp Check Log", submitted_by: "MA", date: daysAgo(4), data: { date: daysAgo(4), food: "S", time: "12:40", core_temp: 86, corrective_action: "", signed: "MA" } },
+  { id: "cc2_14", branch: "Dalston", form_type: "Cooking Temp Check Log", submitted_by: "RA", date: daysAgo(5), data: { date: daysAgo(5), food: "M", time: "12:30", core_temp: 81, corrective_action: "Probe sanitised", signed: "RA" } },
+
+  // CC.3 Cooling Method Temp Log (10 entries)
+  { id: "cc3_1",  branch: "Dalston", form_type: "Cooling Method Temp Log", submitted_by: "RA", date: daysAgo(0), data: { date: daysAgo(0), start_time: "14:00", food: "C", start_temp: 82, method: "S", other_method_detail: "", time_to_8c: 65, final_temp: 6, initials: "RA" } },
+  { id: "cc3_2",  branch: "Dalston", form_type: "Cooling Method Temp Log", submitted_by: "RA", date: daysAgo(0), data: { date: daysAgo(0), start_time: "14:15", food: "D", start_temp: 94, method: "S", other_method_detail: "", time_to_8c: 72, final_temp: 7, initials: "RA" } },
+  { id: "cc3_3",  branch: "Dalston", form_type: "Cooling Method Temp Log", submitted_by: "MA", date: daysAgo(1), data: { date: daysAgo(1), start_time: "13:45", food: "M", start_temp: 78, method: "S", other_method_detail: "", time_to_8c: 70, final_temp: 5, initials: "MA" } },
+  { id: "cc3_4",  branch: "Dalston", form_type: "Cooling Method Temp Log", submitted_by: "MA", date: daysAgo(1), data: { date: daysAgo(1), start_time: "14:30", food: "S", start_temp: 86, method: "S", other_method_detail: "", time_to_8c: 68, final_temp: 7, initials: "MA" } },
+  { id: "cc3_5",  branch: "Dalston", form_type: "Cooling Method Temp Log", submitted_by: "TH", date: daysAgo(2), data: { date: daysAgo(2), start_time: "13:30", food: "C", start_temp: 80, method: "S", other_method_detail: "", time_to_8c: 180, final_temp: 11, initials: "TH", corrective_action: "Food discarded — failed to cool within safe time and temperature. Head chef informed." } },
+  { id: "cc3_6",  branch: "Dalston", form_type: "Cooling Method Temp Log", submitted_by: "TH", date: daysAgo(2), data: { date: daysAgo(2), start_time: "14:00", food: "P", start_temp: 90, method: "S", other_method_detail: "", time_to_8c: 75, final_temp: 6, initials: "TH" } },
+  { id: "cc3_7",  branch: "Dalston", form_type: "Cooling Method Temp Log", submitted_by: "SC", date: daysAgo(3), data: { date: daysAgo(3), start_time: "13:50", food: "M", start_temp: 79, method: "S", other_method_detail: "", time_to_8c: 66, final_temp: 5, initials: "SC" } },
+  { id: "cc3_8",  branch: "Dalston", form_type: "Cooling Method Temp Log", submitted_by: "SC", date: daysAgo(3), data: { date: daysAgo(3), start_time: "14:20", food: "D", start_temp: 92, method: "S", other_method_detail: "", time_to_8c: 78, final_temp: 8, initials: "SC" } },
+  { id: "cc3_9",  branch: "Dalston", form_type: "Cooling Method Temp Log", submitted_by: "MA", date: daysAgo(4), data: { date: daysAgo(4), start_time: "14:00", food: "C", start_temp: 81, method: "S", other_method_detail: "", time_to_8c: 63, final_temp: 4, initials: "MA" } },
+  { id: "cc3_10", branch: "Dalston", form_type: "Cooling Method Temp Log", submitted_by: "RA", date: daysAgo(5), data: { date: daysAgo(5), start_time: "13:45", food: "V", start_temp: 85, method: "Other", other_method_detail: "blast chiller used", time_to_8c: 40, final_temp: 3, initials: "RA" } },
+
+  // CC.6 Laundry Log (8 entries: 5 Dalston, 3 Bow)
+  { id: "cc6_1", branch: "Dalston", form_type: "Laundry Log", submitted_by: "Dalston Staff", date: daysAgo(28), data: { date_sent: daysAgo(28), kitchen_towel: 12, apron: 8, glass_cloth: 6, date_received: daysAgo(21), all_received: "Yes", issues: "" } },
+  { id: "cc6_2", branch: "Dalston", form_type: "Laundry Log", submitted_by: "Dalston Staff", date: daysAgo(21), data: { date_sent: daysAgo(21), kitchen_towel: 14, apron: 8, glass_cloth: 5, date_received: daysAgo(14), all_received: "No", issues: "2 aprons missing — laundry service contacted" } },
+  { id: "cc6_3", branch: "Dalston", form_type: "Laundry Log", submitted_by: "Dalston Staff", date: daysAgo(14), data: { date_sent: daysAgo(14), kitchen_towel: 10, apron: 9, glass_cloth: 7, date_received: daysAgo(7), all_received: "Yes", issues: "" } },
+  { id: "cc6_4", branch: "Dalston", form_type: "Laundry Log", submitted_by: "Dalston Staff", date: daysAgo(7),  data: { date_sent: daysAgo(7),  kitchen_towel: 13, apron: 8, glass_cloth: 6, date_received: daysAgo(3), all_received: "Yes", issues: "" } },
+  { id: "cc6_5", branch: "Dalston", form_type: "Laundry Log", submitted_by: "Dalston Staff", date: daysAgo(3),  data: { date_sent: daysAgo(3),  kitchen_towel: 11, apron: 7, glass_cloth: 5, date_received: "", all_received: "Pending", issues: "" } },
+  { id: "cc6_6", branch: "Bow",     form_type: "Laundry Log", submitted_by: "Bow Staff",     date: daysAgo(14), data: { date_sent: daysAgo(14), kitchen_towel: 10, apron: 6, glass_cloth: 4, date_received: daysAgo(7), all_received: "Yes", issues: "" } },
+  { id: "cc6_7", branch: "Bow",     form_type: "Laundry Log", submitted_by: "Bow Staff",     date: daysAgo(7),  data: { date_sent: daysAgo(7),  kitchen_towel: 12, apron: 7, glass_cloth: 5, date_received: daysAgo(4), all_received: "Yes", issues: "" } },
+  { id: "cc6_8", branch: "Bow",     form_type: "Laundry Log", submitted_by: "Bow Staff",     date: daysAgo(2),  data: { date_sent: daysAgo(2),  kitchen_towel: 9,  apron: 6, glass_cloth: 4, date_received: "", all_received: "Pending", issues: "" } },
 ]
 
 export type Log = {
