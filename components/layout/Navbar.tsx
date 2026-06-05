@@ -14,17 +14,30 @@ import { useNotifications } from "@/hooks/useNotifications"
 import { NotificationPanel } from "./NotificationPanel"
 import { cn } from "@/lib/utils"
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
+import { createClient } from "@/lib/supabase/client"
+import { useRouter } from "next/navigation"
 
 interface NavbarProps {
   onMobileMenuClick: () => void
 }
 
 export function Navbar({ onMobileMenuClick }: NavbarProps) {
-  const { user, signOut } = useAuth()
+  const { user } = useAuth()
   const { branches, selectedBranch, setSelectedBranch } = useBranch()
   const { unreadCount } = useNotifications()
   const [notifOpen, setNotifOpen] = useState(false)
   const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false)
+  const router = useRouter()
+
+  const handleLogout = async () => {
+    const supabase = createClient()
+    await supabase.auth.signOut()
+    localStorage.removeItem('ranna_role')
+    localStorage.removeItem('ranna_user')
+    localStorage.removeItem('ranna_auth')
+    localStorage.removeItem('role')
+    router.push('/login')
+  }
 
   return (
     <>
@@ -109,7 +122,7 @@ export function Navbar({ onMobileMenuClick }: NavbarProps) {
       <ConfirmDialog
         open={confirmLogoutOpen}
         onOpenChange={setConfirmLogoutOpen}
-        onConfirm={signOut}
+        onConfirm={handleLogout}
         title="Confirm Logout"
         description="Are you sure you want to log out of Ranna Admin?"
         confirmLabel="Log Out"

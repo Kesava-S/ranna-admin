@@ -1,44 +1,78 @@
-"use client"
+'use client'
 
-import { useState } from "react"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
-import { useRouter } from "next/navigation"
-import { Loader2, UtensilsCrossed } from "lucide-react"
-import { toast } from "sonner"
-import { login } from "@/lib/auth"
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { createClient } from '@/lib/supabase/client'
+import { Loader2, UtensilsCrossed, Eye, EyeOff } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 
-const schema = z.object({
-  email:    z.string().email("Please enter a valid email"),
-  password: z.string().min(1, "Password is required"),
-})
-
-type LoginForm = z.infer<typeof schema>
-
 export default function LoginPage() {
-  const [loading, setLoading] = useState(false)
   const router = useRouter()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
-  const { register, handleSubmit, formState: { errors } } = useForm<LoginForm>({
-    resolver: zodResolver(schema),
-  })
-
-  const onSubmit = async (data: LoginForm) => {
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault()
     setLoading(true)
-    await new Promise(r => setTimeout(r, 400))
-    const user = login(data.email, data.password)
-    if (!user) {
-      toast.error("Invalid email or password")
+    setError('')
+
+    const supabase = createClient()
+
+    // Step 1: Sign in with Supabase Auth
+    const { data, error: authError } = await supabase.auth.signInWithPassword({
+      email,
+      password
+    })
+
+    if (authError) {
+      setError('Invalid email or password.')
       setLoading(false)
       return
     }
-    toast.success(`Welcome back, ${user.name}!`)
-    router.push("/dashboard")
+
+    if (data?.user) {
+      // Step 2: Fetch role from profiles table
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('role, full_name, branch')
+        .eq('user_id', data.user.id)
+        .single()
+
+      if (profileError || !profile) {
+        console.error('Profile fetch error:', profileError)
+        setError(`Account setup incomplete: ${profileError?.message || 'Profile row not found in database.'}`)
+        await supabase.auth.signOut()
+        setLoading(false)
+        return
+      }
+
+      // Step 3: Store in localStorage for sidebar role logic
+      localStorage.setItem('ranna_role', profile.role)
+      localStorage.setItem('ranna_user', JSON.stringify({
+        email: data.user.email,
+        full_name: profile.full_name,
+        role: profile.role,
+        branch: profile.branch
+      }))
+      // Sync names/meta expected by other pages
+      localStorage.setItem('ranna_auth', JSON.stringify({
+        email: data.user.email,
+        role: profile.role,
+        name: profile.full_name || data.user.email?.split('@')[0] || 'User'
+      }))
+      localStorage.setItem('role', profile.role)
+      
+      router.push('/dashboard')
+    } else {
+      setError('Failed to retrieve user session.')
+      setLoading(false)
+    }
   }
 
   return (
@@ -60,18 +94,50 @@ export default function LoginPage() {
             <CardDescription>Enter your credentials to access the admin panel</CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+            <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-1.5">
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" placeholder="you@ranna.co.uk" {...register("email")} />
-                {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
+                <Input 
+                  id="email" 
+                  type="email" 
+                  placeholder="you@ranna.co.uk" 
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
               </div>
 
               <div className="space-y-1.5">
                 <Label htmlFor="password">Password</Label>
-                <Input id="password" type="password" placeholder="••••••••" {...register("password")} />
-                {errors.password && <p className="text-sm text-destructive">{errors.password.message}</p>}
+                <div className="relative">
+                  <Input 
+                    id="password" 
+                    type={showPassword ? "text" : "password"} 
+                    placeholder="••••••••" 
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    className="pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground focus:outline-none"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
               </div>
+
+              {error && (
+                <div className="text-sm text-destructive font-medium bg-destructive/10 p-2.5 rounded-md">
+                  {error}
+                </div>
+              )}
 
               <Button type="submit" className="w-full" disabled={loading}>
                 {loading && <Loader2 className="h-4 w-4 animate-spin mr-2" />}

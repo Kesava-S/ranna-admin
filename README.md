@@ -68,17 +68,17 @@ In Supabase Dashboard → Authentication → Users, create:
 
 | Email | Password | Role |
 |---|---|---|
-| admin@ranna.co.uk | Admin1234! | admin |
-| manager@ranna.co.uk | Manager1234! | manager |
-| staff@ranna.co.uk | Staff1234! | staff |
+| muthukumarperso@gmail.com | Admin1234! | admin |
+| muthukumarm.2903@gmail.com | Manager1234! | manager |
+| sureshsatheesh29@gmail.com | Staff1234! | staff |
 
 Then run this SQL to create their profiles (replace UUIDs with actual auth user IDs):
 
 ```sql
 INSERT INTO users (id, name, email, role, branch_id) VALUES
-  ('<admin-auth-id>', 'Alex Admin', 'admin@ranna.co.uk', 'admin', NULL),
-  ('<manager-auth-id>', 'Maya Manager', 'manager@ranna.co.uk', 'manager', 'b1000000-0000-0000-0000-000000000001'),
-  ('<staff-auth-id>', 'Sam Staff', 'staff@ranna.co.uk', 'staff', 'b1000000-0000-0000-0000-000000000001');
+  ('<admin-auth-id>', 'Alex Admin', 'muthukumarperso@gmail.com', 'admin', NULL),
+  ('<manager-auth-id>', 'Maya Manager', 'muthukumarm.2903@gmail.com', 'manager', 'b1000000-0000-0000-0000-000000000001'),
+  ('<staff-auth-id>', 'Sam Staff', 'sureshsatheesh29@gmail.com', 'staff', 'b1000000-0000-0000-0000-000000000001');
 ```
 
 ### 5. Run Development Server
@@ -173,3 +173,21 @@ curl -H "Authorization: Bearer YOUR_CRON_SECRET" https://your-app.vercel.app/api
 | Mark training complete | NO | NO | YES |
 | Store display sign-off | YES | YES | View |
 | Settings / user mgmt | YES | NO | NO |
+
+---
+
+## Supabase Auth Setup
+1. Go to supabase.com → your project → Authentication → Providers
+2. Enable Email provider — no changes needed
+3. Enable Google provider:
+   - Go to console.cloud.google.com → Create OAuth 2.0 credentials
+   - Authorised redirect URI: https://<your-project-ref>.supabase.co/auth/v1/callback
+   - Copy Client ID and Client Secret into Supabase Google provider settings
+4. Go to Authentication → URL Configuration:
+   - Site URL: http://localhost:3000 (dev) / your production URL (prod)
+   - Redirect URLs: add http://localhost:3000/auth/callback
+5. Create the 3 test users in Supabase → Authentication → Users → Add User:
+   - muthukumarperso@gmail.com / admin123
+   - muthukumarm.2903@gmail.com / manager123
+   - sureshsatheesh29@gmail.com / staff123
+

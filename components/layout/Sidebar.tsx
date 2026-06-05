@@ -2,7 +2,8 @@
 
 import { useState, useEffect, createContext, useContext, useMemo } from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
+import { createClient } from "@/lib/supabase/client"
 import {
   LayoutDashboard, Scale, ShoppingCart, FolderOpen, Store,
   Users, GraduationCap, DollarSign, Megaphone, ChevronRight,
@@ -365,12 +366,14 @@ function NavItemRow({
   collapsed,
   onClose,
   parentPath = "",
+  role,
 }: {
   item: NavItem
   depth?: number
   collapsed: boolean
   onClose?: () => void
   parentPath?: string
+  role: string | null
 }) {
   const pathname = usePathname()
   const { isOpen, toggle } = useContext(AccordionContext)
@@ -438,6 +441,7 @@ function NavItemRow({
                 collapsed={collapsed}
                 onClose={onClose}
                 parentPath={path}
+                role={role}
               />
             ))}
           </div>
@@ -447,7 +451,9 @@ function NavItemRow({
   }
 
   // Leaf link
-  if (item.isComingSoon) {
+  const isComingSoon = item.isComingSoon && role !== "owner"
+
+  if (isComingSoon) {
     return (
       <div
         title={collapsed ? `${item.label} (Coming Soon)` : undefined}
@@ -524,9 +530,53 @@ interface SidebarProps {
 }
 
 export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: SidebarProps) {
-  const { user, signOut } = useAuth()
+  const { user } = useAuth()
   const pathname = usePathname()
   const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false)
+  const [role, setRole] = useState<string | null>(null)
+  const router = useRouter()
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setRole(localStorage.getItem("role") || localStorage.getItem("ranna_role"))
+    }
+  }, [user])
+
+  useEffect(() => {
+    const checkSupabaseSession = async () => {
+      const supabase = createClient()
+      const { data: { user: supabaseUser } } = await supabase.auth.getUser()
+      if (supabaseUser) {
+        const roleMap: Record<string, string> = {
+          'admin@ranna.co.uk': 'owner',
+          'manager@ranna.co.uk': 'manager',
+          'staff@ranna.co.uk': 'staff',
+        }
+        const assignedRole = roleMap[supabaseUser.email ?? ''] ?? 'staff'
+        const currentRoleInStorage = localStorage.getItem('ranna_role')
+        if (currentRoleInStorage !== assignedRole) {
+          localStorage.setItem('ranna_role', assignedRole)
+          localStorage.setItem('ranna_user', JSON.stringify({ email: supabaseUser.email, role: assignedRole }))
+          localStorage.setItem('ranna_auth', JSON.stringify({ email: supabaseUser.email, role: assignedRole, name: supabaseUser.email?.split('@')[0] || 'User' }))
+          localStorage.setItem('role', assignedRole)
+          setRole(assignedRole)
+        }
+      }
+    }
+    checkSupabaseSession()
+  }, [user])
+
+  const handleLogout = async () => {
+    const supabase = createClient()
+    await supabase.auth.signOut()
+    localStorage.removeItem('ranna_role')
+    localStorage.removeItem('ranna_user')
+    localStorage.removeItem('ranna_auth')
+    localStorage.removeItem('role')
+    router.push('/login')
+  }
+
+  const currentRole = role || user?.role || null
 
   // Set rendering flag for auth proxy
   if (typeof window !== "undefined") {
@@ -534,10 +584,10 @@ export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: 
   }
 
   const navItems = useMemo(() => {
-    if (user?.role === "owner") return NAV_OWNER
-    if (user?.role === "manager") return NAV_MANAGER
+    if (currentRole === "owner") return NAV_OWNER
+    if (currentRole === "manager") return NAV_MANAGER
     return NAV_STAFF
-  }, [user?.role])
+  }, [currentRole])
 
   const [openKeys, setOpenKeys] = useState<Set<string>>(new Set())
 
@@ -634,6 +684,7 @@ export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: 
                   item={item}
                   collapsed={!isMobile && collapsed}
                   onClose={isMobile ? () => setMobileOpen(false) : undefined}
+                  role={currentRole}
                 />
               </div>
             )
@@ -650,9 +701,9 @@ export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: 
                 <p className="text-[0.8125rem] font-semibold text-white truncate">{user?.name}</p>
                 <span className={cn(
                   "inline-block text-[0.625rem] font-medium px-1.5 py-0.5 rounded-full capitalize mt-0.5",
-                  roleColor[user?.role ?? "staff"] ?? roleColor.staff
+                  roleColor[currentRole ?? "staff"] ?? roleColor.staff
                 )}>
-                  {user?.role}
+                  {currentRole}
                 </span>
               </div>
               <Button
@@ -694,7 +745,7 @@ export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: 
       <ConfirmDialog
         open={confirmLogoutOpen}
         onOpenChange={setConfirmLogoutOpen}
-        onConfirm={signOut}
+        onConfirm={handleLogout}
         title="Confirm Logout"
         description="Are you sure you want to log out of Ranna Admin?"
         confirmLabel="Log Out"
