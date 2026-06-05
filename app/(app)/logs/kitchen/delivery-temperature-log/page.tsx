@@ -5,7 +5,7 @@ import { useForm, useFieldArray } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import { toast } from "sonner"
-import { Plus, Trash2, CheckCircle, AlertTriangle, Check, X } from "lucide-react"
+import { Plus, Trash2, CheckCircle, AlertTriangle, Check, X, Loader2 } from "lucide-react"
 import { useMockData } from "@/hooks/useMockData"
 import { useAuth } from "@/hooks/useAuth"
 import { PageHeader } from "@/components/shared/PageHeader"
@@ -459,7 +459,14 @@ export default function DeliveryTemperatureLogPage() {
 
             <div className="pt-4 border-t border-slate-100 flex items-center justify-end">
               <Button type="submit" disabled={submitting} className="w-full sm:w-auto bg-slate-900 text-white hover:bg-slate-800">
-                {submitting ? "Submitting..." : "Submit All Records"}
+                {submitting ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Submitting...
+                  </>
+                ) : (
+                  "Submit All Records"
+                )}
               </Button>
             </div>
           </form>

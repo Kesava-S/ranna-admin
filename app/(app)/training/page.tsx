@@ -27,11 +27,15 @@ const ROLE_TABS = [
   { value: "External",   label: "External Certified" },
 ]
 
+import { usePageLoad } from "@/hooks/usePageLoad"
+import { TableSkeleton } from "@/components/shared/TableSkeleton"
+
 function TrainingInner() {
   const searchParams = useSearchParams()
   const defaultRole = searchParams.get("role") ?? "All Staff"
   const { user } = useAuth()
   const { trainingCompletions, markTrainingComplete, acknowledgeTraining, staff } = useMockData()
+  const isLoading = usePageLoad()
 
   const visibleStaff = user?.role === "admin"
     ? staff
@@ -85,10 +89,13 @@ function TrainingInner() {
           ))}
         </TabsList>
 
-        {ROLE_TABS.map(roleTab => {
-          const modules = TRAINING_MODULES.filter(m => m.role_target === roleTab.value)
-          return (
-            <TabsContent key={roleTab.value} value={roleTab.value}>
+        {isLoading ? (
+          <TableSkeleton rows={5} columns={6} />
+        ) : (
+          ROLE_TABS.map(roleTab => {
+            const modules = TRAINING_MODULES.filter(m => m.role_target === roleTab.value)
+            return (
+              <TabsContent key={roleTab.value} value={roleTab.value}>
               {/* Module cards */}
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
                 {modules.map(mod => (
@@ -174,7 +181,7 @@ function TrainingInner() {
               )}
             </TabsContent>
           )
-        })}
+        }))}
       </Tabs>
     </div>
   )

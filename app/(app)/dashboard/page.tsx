@@ -43,7 +43,11 @@ const TooltipStyle = {
   labelStyle: { fontWeight: 600, color: "hsl(160,18%,9%)", marginBottom: 2 },
 }
 
+import { usePageLoad } from "@/hooks/usePageLoad"
+import { CardSkeleton } from "@/components/shared/CardSkeleton"
+
 export default function DashboardPage() {
+  const isLoading = usePageLoad()
   const { user } = useAuth()
   const { selectedBranch } = useBranch()
   const { documents, logs, stockOrders, staff, trainingCompletions } = useMockData()
@@ -165,6 +169,18 @@ export default function DashboardPage() {
       return { branch: b, expiring, expired: expired2, pending, health }
     })
   }, [documents, stockOrders, isAdmin, myBranch])
+
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          title="Dashboard"
+          description="Loading operational overview..."
+        />
+        <CardSkeleton />
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-6">

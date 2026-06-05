@@ -39,6 +39,10 @@ const addSchema = z.object({
 
 type AddForm = z.infer<typeof addSchema>
 
+import { usePageLoad } from "@/hooks/usePageLoad"
+import { TableSkeleton } from "@/components/shared/TableSkeleton"
+import { Loader2 } from "lucide-react"
+
 function StockOrdersInner() {
   const searchParams = useSearchParams()
   const defaultTab  = (searchParams.get("tab") ?? "Weekly") as Frequency
@@ -48,6 +52,8 @@ function StockOrdersInner() {
   const [addOpen, setAddOpen]       = useState(false)
   const [confirmId, setConfirmId]   = useState<string | null>(null)
   const [pendingOrder, setPending]  = useState<StockOrder | null>(null)
+  const [sending, setSending]       = useState(false)
+  const isLoading = usePageLoad()
 
   const visible = user?.role === "admin"
     ? stockOrders
@@ -65,16 +71,20 @@ function StockOrdersInner() {
 
   const confirmSend = () => {
     if (!pendingOrder) return
-    const msg = generateOrderMessage(pendingOrder.supplier, pendingOrder.items, pendingOrder.branch)
-    if (pendingOrder.send_via === "whatsapp") {
-      window.open(`https://wa.me/${pendingOrder.contact.replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`, "_blank")
-    } else {
-      window.open(`mailto:${pendingOrder.contact}?subject=Stock Order — ${pendingOrder.supplier}&body=${encodeURIComponent(msg)}`, "_blank")
-    }
-    updateOrderStatus(pendingOrder.id, "Sent")
-    toast.success(`Order sent to ${pendingOrder.supplier}`)
-    setConfirmId(null)
-    setPending(null)
+    setSending(true)
+    setTimeout(() => {
+      const msg = generateOrderMessage(pendingOrder.supplier, pendingOrder.items, pendingOrder.branch)
+      if (pendingOrder.send_via === "whatsapp") {
+        window.open(`https://wa.me/${pendingOrder.contact.replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`, "_blank")
+      } else {
+        window.open(`mailto:${pendingOrder.contact}?subject=Stock Order — ${pendingOrder.supplier}&body=${encodeURIComponent(msg)}`, "_blank")
+      }
+      updateOrderStatus(pendingOrder.id, "Sent")
+      toast.success(`Order sent to ${pendingOrder.supplier}`)
+      setConfirmId(null)
+      setPending(null)
+      setSending(false)
+    }, 600)
   }
 
   const onAddSubmit = (data: AddForm) => {
@@ -135,16 +145,20 @@ function StockOrdersInner() {
             </TabsTrigger>
           ))}
         </TabsList>
-        {FREQUENCIES.map(f => (
-          <TabsContent key={f} value={f}>
-            <DataTable
-              data={visible.filter(o => o.frequency === f)}
-              columns={columns}
-              emptyMessage={`No ${f.toLowerCase()} orders.`}
-              searchKeys={["supplier", "branch", "items"]}
-            />
-          </TabsContent>
-        ))}
+        {isLoading ? (
+          <TableSkeleton rows={5} columns={8} />
+        ) : (
+          FREQUENCIES.map(f => (
+            <TabsContent key={f} value={f}>
+              <DataTable
+                data={visible.filter(o => o.frequency === f)}
+                columns={columns}
+                emptyMessage={`No ${f.toLowerCase()} orders.`}
+                searchKeys={["supplier", "branch", "items"]}
+              />
+            </TabsContent>
+          ))
+        )}
       </Tabs>
 
       {/* Add Order Modal */}
@@ -203,7 +217,7 @@ function StockOrdersInner() {
         onOpenChange={o => { if (!o) { setConfirmId(null); setPending(null) } }}
         title="Send this order?"
         description={pendingOrder ? `This will open ${pendingOrder.send_via === "whatsapp" ? "WhatsApp" : "your email"} with a pre-filled order to ${pendingOrder.supplier}.` : ""}
-        confirmLabel="Send Order"
+        confirmLabel={sending ? "Sending..." : "Send Order"}
         onConfirm={confirmSend}
       />
     </div>

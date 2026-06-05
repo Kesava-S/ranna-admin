@@ -118,7 +118,75 @@ grant usage on schema public to anon, authenticated, service_role;
 grant all privileges on all tables in schema public to postgres, anon, authenticated, service_role;
 grant all privileges on all sequences in schema public to postgres, anon, authenticated, service_role;
 grant all privileges on all functions in schema public to postgres, anon, authenticated, service_role;
+alter default privileges in schema public grant all on functions to postgres, anon, authenticated, service_role;
+
+-- ================================================
+-- TABLE: store_display_items
+-- Stores checklist items themselves
+-- ================================================
+
+create table if not exists public.store_display_items (
+  id text primary key, -- 'D1', 'D2', etc.
+  num integer not null,
+  name text not null,
+  category text not null,
+  reference text,
+  note text,
+  files jsonb default '[]'::jsonb,
+  created_at timestamptz default now()
+);
+
+-- ================================================
+-- TABLE: store_display_checks
+-- Persists display status and R2 file info per branch
+-- ================================================
+
+create table if not exists public.store_display_checks (
+  id uuid primary key default uuid_generate_v4(),
+  item_id text not null references public.store_display_items(id) on delete cascade,
+  branch text not null,  -- e.g., 'Dalston', 'Bow', etc.
+  status text not null check (status in ('Displayed', 'Missing', 'Needs Replacing')),
+  photo_url text,
+  photo_key text,
+  last_checked date default current_date,
+  updated_at timestamptz default now(),
+  unique (item_id, branch)
+);
+
+-- Enable RLS
+alter table public.store_display_items enable row level security;
+alter table public.store_display_checks enable row level security;
+
+-- Policies for store_display_items
+drop policy if exists "Authenticated users can view display items" on public.store_display_items;
+create policy "Authenticated users can view display items"
+  on public.store_display_items for select
+  using (auth.role() = 'authenticated');
+
+drop policy if exists "Authenticated users can modify display items" on public.store_display_items;
+create policy "Authenticated users can modify display items"
+  on public.store_display_items for all
+  using (auth.role() = 'authenticated');
+
+-- Policies for store_display_checks
+drop policy if exists "Authenticated users can view store display checks" on public.store_display_checks;
+create policy "Authenticated users can view store display checks"
+  on public.store_display_checks for select
+  using (auth.role() = 'authenticated');
+
+drop policy if exists "Authenticated users can modify store display checks" on public.store_display_checks;
+create policy "Authenticated users can modify store display checks"
+  on public.store_display_checks for all
+  using (auth.role() = 'authenticated');
+
+-- Grant permissions
+grant usage on schema public to anon, authenticated, service_role;
+grant all privileges on all tables in schema public to postgres, anon, authenticated, service_role;
+grant all privileges on all sequences in schema public to postgres, anon, authenticated, service_role;
+grant all privileges on all functions in schema public to postgres, anon, authenticated, service_role;
 alter default privileges in schema public grant all on tables to postgres, anon, authenticated, service_role;
 alter default privileges in schema public grant all on sequences to postgres, anon, authenticated, service_role;
 alter default privileges in schema public grant all on functions to postgres, anon, authenticated, service_role;
+
+
 

@@ -1,9 +1,9 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import {
   Eye, ShoppingBag, Calendar, Upload,
-  FileText, FileImage, FileType2, ExternalLink, Download, Info, Loader2,
+  FileText, FileImage, FileType2, ExternalLink, Download, Info, Loader2, Plus,
 } from "lucide-react"
 import { toast } from "sonner"
 import { useMockData } from "@/hooks/useMockData"
@@ -17,6 +17,13 @@ import { Progress } from "@/components/ui/progress"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Input } from "@/components/ui/input"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
+
+import { usePageLoad } from "@/hooks/usePageLoad"
+import { TableSkeleton } from "@/components/shared/TableSkeleton"
+import { useR2Upload } from "@/hooks/useR2Upload"
+import { useBranch } from "@/hooks/useBranch"
+import { createClient } from "@/lib/supabase/client"
+import { STORE_CHECKS_DEFAULT } from "@/lib/mock-data"
 
 // ── Item definitions ──────────────────────────────────────────────────────────
 type FileEntry = { label?: string; path: string; type: "image" | "pdf" | "doc" }
@@ -202,31 +209,230 @@ function OrderDialog({ item, branch, onClose }: { item: DisplayItem; branch: str
 // ── Main Page ─────────────────────────────────────────────────────────────────
 export default function StoreDisplayPage() {
   const { user } = useAuth()
-  const { storeChecks, updateStoreCheck } = useMockData()
+  const { selectedBranch } = useBranch()
+  const supabase = createClient()
 
   const [confirmSignoff, setConfirmSignoff] = useState<string | null>(null)
   const [lightbox, setLightbox]             = useState<{ src: string; title: string } | null>(null)
   const [orderItem, setOrderItem]           = useState<{ item: DisplayItem; branch: string } | null>(null)
 
-  const getCheck = (item: DisplayItem) => {
-    if (storeChecks[item.id]) return storeChecks[item.id]
-    const hasFiles = (item.files?.length ?? 0) > 0
-    return {
-      status:       (hasFiles ? "Displayed" : "Missing") as "Displayed" | "Missing" | "Needs Replacing",
-      last_checked: hasFiles ? "2026-05-28" : "",
-      photo:        null,
+  const currentBranch = user?.branch || selectedBranch?.name || "Dalston"
+
+  const [displayItems, setDisplayItems] = useState<DisplayItem[]>([])
+  const [dbChecks, setDbChecks] = useState<any[]>([])
+  const [loadingDb, setLoadingDb] = useState(true)
+  const [uploadingItemIds, setUploadingItemIds] = useState<Record<string, boolean>>({})
+
+  // Add Item Modal states
+  const [addOpen, setAddOpen] = useState(false)
+  const [newItemName, setNewItemName] = useState("")
+  const [newItemCategory, setNewItemCategory] = useState("Food Safety")
+  const [newItemReference, setNewItemReference] = useState("")
+  const [newItemNote, setNewItemNote] = useState("")
+
+  const { uploadFile, deleteFile } = useR2Upload()
+  const isPageLoading = usePageLoad()
+
+  const fetchChecks = async () => {
+    try {
+      // 1. Fetch display items from Supabase
+      const { data: itemsData, error: itemsError } = await supabase
+        .from("store_display_items")
+        .select("*")
+        .order("num", { ascending: true })
+
+      if (itemsError) {
+        console.error("Error fetching store display items:", itemsError.message)
+        setDisplayItems(DISPLAY_ITEMS)
+      } else if (itemsData && itemsData.length > 0) {
+        // Map database fields to DisplayItem structure
+        setDisplayItems(itemsData.map(d => ({
+          id: d.id,
+          num: d.num,
+          name: d.name,
+          category: d.category,
+          reference: d.reference || undefined,
+          note: d.note || undefined,
+          files: Array.isArray(d.files) ? d.files : undefined
+        })))
+      } else {
+        setDisplayItems(DISPLAY_ITEMS)
+      }
+
+      // 2. Fetch checks from Supabase
+      const { data: checksData, error: checksError } = await supabase
+        .from("store_display_checks")
+        .select("*")
+        .eq("branch", currentBranch)
+
+      if (checksError) {
+        console.error("Error fetching store display checks:", checksError.message)
+      } else if (checksData) {
+        setDbChecks(checksData)
+      }
+    } catch (err: any) {
+      console.error("Fetch checks error:", err?.message || err)
+    } finally {
+      setLoadingDb(false)
     }
   }
 
-  const displayed = DISPLAY_ITEMS.filter(i => getCheck(i).status === "Displayed").length
-  const missing   = DISPLAY_ITEMS.filter(i => getCheck(i).status === "Missing").length
-  const replacing = DISPLAY_ITEMS.filter(i => getCheck(i).status === "Needs Replacing").length
-  const pct       = Math.round((displayed / DISPLAY_ITEMS.length) * 100)
+  useEffect(() => {
+    fetchChecks()
+  }, [currentBranch])
 
-  const handleSignoff = () => {
-    DISPLAY_ITEMS.forEach(item => updateStoreCheck(item.id, "all", { status: "Displayed" }))
-    toast.success("Monthly sign-off completed")
-    setConfirmSignoff(null)
+  const handleAddDisplayItem = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!newItemName.trim() || !newItemCategory.trim()) return
+
+    const num = displayItems.length + 1
+    const id = `D${num}`
+
+    try {
+      const { error } = await supabase
+        .from("store_display_items")
+        .insert({
+          id,
+          num,
+          name: newItemName.trim(),
+          category: newItemCategory,
+          reference: newItemReference.trim() || null,
+          note: newItemNote.trim() || null,
+          files: []
+        })
+
+      if (error) {
+        console.error("Error adding display item:", error.message)
+        toast.error(`Failed to add item: ${error.message}`)
+      } else {
+        toast.success("Display item added successfully")
+        setAddOpen(false)
+        setNewItemName("")
+        setNewItemReference("")
+        setNewItemNote("")
+        fetchChecks()
+      }
+    } catch (err: any) {
+      console.error("Add item error:", err?.message || err)
+      toast.error("Failed to add display item")
+    }
+  }
+
+  const handleUpload = async (file: File, itemId: string) => {
+    setUploadingItemIds(prev => ({ ...prev, [itemId]: true }))
+    try {
+      const res = await uploadFile(file, currentBranch, itemId)
+      if (res) {
+        const { error: dbError } = await supabase
+          .from("store_display_checks")
+          .upsert({
+            item_id: itemId,
+            branch: currentBranch,
+            status: "Displayed",
+            photo_url: res.url,
+            photo_key: res.key,
+            last_checked: new Date().toISOString().split("T")[0]
+          }, { onConflict: "item_id,branch" })
+
+        if (dbError) {
+          console.error("Database upsert error:", dbError.message)
+          toast.error("Photo uploaded but database update failed")
+        } else {
+          toast.success("Photo uploaded successfully")
+          fetchChecks()
+        }
+      } else {
+        toast.error("Upload failed. Please try again.")
+      }
+    } catch (err) {
+      toast.error("Upload failed. Please try again.")
+    } finally {
+      setUploadingItemIds(prev => ({ ...prev, [itemId]: false }))
+    }
+  }
+
+  const handleRemove = async (itemId: string, key: string) => {
+    const ok = await deleteFile(key)
+    if (ok) {
+      const { error: dbError } = await supabase
+        .from("store_display_checks")
+        .update({
+          photo_url: null,
+          photo_key: null,
+          status: "Missing",
+          last_checked: new Date().toISOString().split("T")[0]
+        })
+        .eq("item_id", itemId)
+        .eq("branch", currentBranch)
+
+      if (dbError) {
+        console.error("Database update error:", dbError.message)
+        toast.error("Photo deleted but database update failed")
+      } else {
+        toast.success("Photo removed successfully")
+        fetchChecks()
+      }
+    } else {
+      toast.error("Failed to delete from storage")
+    }
+  }
+
+  const getCheck = (item: DisplayItem) => {
+    const dbRecord = dbChecks.find(c => c.item_id === item.id)
+    if (dbRecord) {
+      return {
+        status: dbRecord.status as "Displayed" | "Missing" | "Needs Replacing",
+        last_checked: dbRecord.last_checked,
+        photo_url: dbRecord.photo_url,
+        photo_key: dbRecord.photo_key,
+      }
+    }
+
+    const hasFiles = (item.files?.length ?? 0) > 0
+    const defaultCheck = STORE_CHECKS_DEFAULT[item.id]
+    return {
+      status:       (defaultCheck?.status ?? (hasFiles ? "Displayed" : "Missing")) as "Displayed" | "Missing" | "Needs Replacing",
+      last_checked: defaultCheck?.last_checked ?? (hasFiles ? "2026-05-28" : ""),
+      photo_url:    null,
+      photo_key:    null,
+    }
+  }
+
+  const displayed = displayItems.filter(i => getCheck(i).status === "Displayed").length
+  const missing   = displayItems.filter(i => getCheck(i).status === "Missing").length
+  const replacing = displayItems.filter(i => getCheck(i).status === "Needs Replacing").length
+  const pct       = displayItems.length > 0 ? Math.round((displayed / displayItems.length) * 100) : 0
+
+  const handleSignoff = async () => {
+    const upsertData = displayItems.map(item => {
+      const existingCheck = getCheck(item)
+      return {
+        item_id: item.id,
+        branch: currentBranch,
+        status: "Displayed" as const,
+        photo_url: existingCheck.photo_url,
+        photo_key: existingCheck.photo_key,
+        last_checked: new Date().toISOString().split("T")[0]
+      }
+    })
+
+    try {
+      const { error: dbError } = await supabase
+        .from("store_display_checks")
+        .upsert(upsertData, { onConflict: "item_id,branch" })
+
+      if (dbError) {
+        console.error("Signoff error:", dbError.message)
+        toast.error("Failed to complete monthly sign-off")
+      } else {
+        toast.success("Monthly sign-off completed")
+        fetchChecks()
+      }
+    } catch (err) {
+      toast.error("An error occurred during sign-off")
+    } finally {
+      setConfirmSignoff(null)
+    }
   }
 
   const handleView = (f: FileEntry, itemName: string) => {
@@ -237,9 +443,17 @@ export default function StoreDisplayPage() {
     }
   }
 
+  const isLoading = isPageLoading || loadingDb
+
   return (
     <div>
-      <PageHeader title="Store Display" description="Poster & Signage Checklist — 44 required items" />
+      <PageHeader title="Store Display" description={`Poster & Signage Checklist — ${displayItems.length} required items`}>
+        {user?.role !== "staff" && (
+          <Button size="sm" onClick={() => setAddOpen(true)}>
+            <Plus className="h-4 w-4 mr-1" /> Add Display Item
+          </Button>
+        )}
+      </PageHeader>
 
       {/* Summary bar */}
       <div className="mb-4 p-4 border rounded-lg bg-card space-y-3">
@@ -259,158 +473,241 @@ export default function StoreDisplayPage() {
             </Button>
           )}
         </div>
-                <div className="space-y-1">
-                  <div className="flex justify-between text-xs text-muted-foreground">
-                    <span>Display compliance</span>
-                    <span className="font-semibold">{pct}%</span>
-                  </div>
-                  <Progress value={pct} className="h-2" />
-                </div>
-              </div>
-
-              {/* Table */}
-              <div className="border rounded-lg overflow-hidden">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead className="bg-muted/40 border-b">
-                      <tr>
-                        <th className="text-left px-3 py-3 text-xs font-semibold text-muted-foreground uppercase w-10">#</th>
-                        <th className="text-left px-3 py-3 text-xs font-semibold text-muted-foreground uppercase">Poster / Sign</th>
-                        <th className="text-left px-3 py-3 text-xs font-semibold text-muted-foreground uppercase hidden md:table-cell">Category</th>
-                        <th className="text-left px-3 py-3 text-xs font-semibold text-muted-foreground uppercase">Documents</th>
-                        <th className="text-left px-3 py-3 text-xs font-semibold text-muted-foreground uppercase">Status</th>
-                        <th className="text-left px-3 py-3 text-xs font-semibold text-muted-foreground uppercase">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y">
-                      {DISPLAY_ITEMS.map(item => {
-                        const check = getCheck(item)
-                        return (
-                          <tr key={item.id} className="hover:bg-muted/20 transition-colors">
-
-                            {/* # */}
-                            <td className="px-3 py-2.5 text-xs text-muted-foreground font-mono">{item.num}</td>
-
-                            {/* Name */}
-                            <td className="px-3 py-2.5">
-                              <div className="flex flex-col gap-0.5">
-                                <span className="font-medium text-sm leading-tight">{item.name}</span>
-                                {item.reference && (
-                                  <span className="text-[0.7rem] text-amber-600 font-medium">{item.reference}</span>
-                                )}
-                                {item.note && (
-                                  <span className="text-[0.7rem] text-muted-foreground flex items-center gap-1">
-                                    <Info className="h-3 w-3" />{item.note}
-                                  </span>
-                                )}
-                              </div>
-                            </td>
-
-                            {/* Category */}
-                            <td className="px-3 py-2.5 hidden md:table-cell">
-                              <Badge variant="secondary" className="text-[0.7rem] font-normal py-0 px-1.5">
-                                {item.category}
-                              </Badge>
-                            </td>
-
-                            {/* Documents / View buttons */}
-                            <td className="px-3 py-2.5">
-                              {item.files && item.files.length > 0 ? (
-                                <div className="flex flex-wrap gap-1">
-                                  {item.files.map((f, fi) => (
-                                    <button
-                                      key={fi}
-                                      onClick={() => handleView(f, item.name)}
-                                      className={`inline-flex items-center gap-1 text-[0.7rem] font-medium px-2 py-0.5 rounded border transition-colors hover:opacity-80 cursor-pointer ${fileBadgeColor(f.type)}`}
-                                    >
-                                      {fileIcon(f.type)}
-                                      {fileLabel(f)}
-                                      {f.type === "image" ? (
-                                        <Eye className="h-2.5 w-2.5 opacity-60" />
-                                      ) : (
-                                        <ExternalLink className="h-2.5 w-2.5 opacity-60" />
-                                      )}
-                                    </button>
-                                  ))}
-                                </div>
-                              ) : (
-                                <span className="text-xs text-muted-foreground/50">—</span>
-                              )}
-                            </td>
-
-                            {/* Status */}
-                            <td className="px-3 py-2.5">
-                              {user?.role !== "staff" ? (
-                                <Select
-                                  value={check.status}
-                                  onValueChange={v => {
-                                    updateStoreCheck(item.id, "all", { status: v as "Displayed" | "Missing" | "Needs Replacing" })
-                                    toast.success("Status updated")
-                                  }}
-                                >
-                                  <SelectTrigger className="h-7 w-36 text-xs">
-                                    <SelectValue />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="Displayed">Displayed</SelectItem>
-                                    <SelectItem value="Missing">Missing</SelectItem>
-                                    <SelectItem value="Needs Replacing">Needs Replacing</SelectItem>
-                                  </SelectContent>
-                                </Select>
-                              ) : (
-                                <StatusBadge status={check.status} />
-                              )}
-                            </td>
-
-                            {/* Actions */}
-                            <td className="px-3 py-2.5">
-                              <div className="flex items-center gap-1.5">
-                                {/* Order button */}
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  className="h-7 px-2 text-xs gap-1"
-                                  onClick={() => setOrderItem({ item, branch: user?.branch ?? "Head Office" })}
-                                >
-                                  <ShoppingBag className="h-3 w-3" /> Order
-                                </Button>
-
-                                {/* Photo upload (manager/admin only) */}
-                                {user?.role !== "staff" && (
-                                  <label className="cursor-pointer inline-flex">
-                                    <Input
-                                      type="file"
-                                      accept="image/*"
-                                      className="hidden"
-                                      onChange={e => {
-                                        const file = e.target.files?.[0]
-                                        if (file) {
-                                          updateStoreCheck(item.id, "all", { photo: file.name })
-                                          toast.success(`Photo attached: ${file.name}`)
-                                        }
-                                      }}
-                                    />
-                                    <Button variant="ghost" size="icon" className="h-7 w-7 pointer-events-none" title="Attach photo">
-                                      <Upload className="h-3 w-3" />
-                                    </Button>
-                                  </label>
-                                )}
-
-                                {check.photo && (
-                                  <span className="text-[0.7rem] text-muted-foreground truncate max-w-[60px]" title={check.photo}>
-                                    📎 {check.photo}
-                                  </span>
-                                )}
-                              </div>
-                            </td>
-
-                          </tr>
-                        )
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+        <div className="space-y-1">
+          <div className="flex justify-between text-xs text-muted-foreground">
+            <span>Display compliance</span>
+            <span className="font-semibold">{pct}%</span>
+          </div>
+          <Progress value={pct} className="h-2" />
+        </div>
       </div>
+
+      {isLoading ? (
+        <TableSkeleton rows={8} columns={7} />
+      ) : (
+        <div className="border rounded-lg overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-muted/40 border-b">
+                <tr>
+                  <th className="text-left px-3 py-3 text-xs font-semibold text-muted-foreground uppercase w-10">#</th>
+                  <th className="text-left px-3 py-3 text-xs font-semibold text-muted-foreground uppercase">Poster / Sign</th>
+                  <th className="text-left px-3 py-3 text-xs font-semibold text-muted-foreground uppercase hidden md:table-cell">Category</th>
+                  <th className="text-left px-3 py-3 text-xs font-semibold text-muted-foreground uppercase">Documents</th>
+                  <th className="text-left px-3 py-3 text-xs font-semibold text-muted-foreground uppercase">Photo</th>
+                  <th className="text-left px-3 py-3 text-xs font-semibold text-muted-foreground uppercase">Status</th>
+                  <th className="text-left px-3 py-3 text-xs font-semibold text-muted-foreground uppercase">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {DISPLAY_ITEMS.map(item => {
+                  const check = getCheck(item)
+                  const hasPhoto = !!check.photo_url
+                  const photoUrl = check.photo_url || ""
+                  const photoKey = check.photo_key || ""
+                  return (
+                    <tr key={item.id} className="hover:bg-muted/20 transition-colors">
+
+                      {/* # */}
+                      <td className="px-3 py-2.5 text-xs text-muted-foreground font-mono">{item.num}</td>
+
+                      {/* Name */}
+                      <td className="px-3 py-2.5">
+                        <div className="flex flex-col gap-0.5">
+                          <span className="font-medium text-sm leading-tight">{item.name}</span>
+                          {item.reference && (
+                            <span className="text-[0.7rem] text-amber-600 font-medium">{item.reference}</span>
+                          )}
+                          {item.note && (
+                            <span className="text-[0.7rem] text-muted-foreground flex items-center gap-1">
+                              <Info className="h-3 w-3" />{item.note}
+                            </span>
+                          )}
+                        </div>
+                      </td>
+
+                      {/* Category */}
+                      <td className="px-3 py-2.5 hidden md:table-cell">
+                        <Badge variant="secondary" className="text-[0.7rem] font-normal py-0 px-1.5">
+                          {item.category}
+                        </Badge>
+                      </td>
+
+                      {/* Documents / View buttons */}
+                      <td className="px-3 py-2.5">
+                        {item.files && item.files.length > 0 ? (
+                          <div className="flex flex-wrap gap-1">
+                            {item.files.map((f, fi) => (
+                              <button
+                                key={fi}
+                                onClick={() => handleView(f, item.name)}
+                                className={`inline-flex items-center gap-1 text-[0.7rem] font-medium px-2 py-0.5 rounded border transition-colors hover:opacity-80 cursor-pointer ${fileBadgeColor(f.type)}`}
+                              >
+                                {fileIcon(f.type)}
+                                {fileLabel(f)}
+                                {f.type === "image" ? (
+                                  <Eye className="h-2.5 w-2.5 opacity-60" />
+                                ) : (
+                                  <ExternalLink className="h-2.5 w-2.5 opacity-60" />
+                                )}
+                              </button>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="text-xs text-muted-foreground/50">—</span>
+                        )}
+                      </td>
+
+                      {/* Photo */}
+                      <td className="px-3 py-2.5">
+                        {hasPhoto ? (
+                          <div className="flex items-center gap-1.5">
+                            {photoKey.toLowerCase().endsWith('.pdf') ? (
+                              <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200 text-[0.7rem] font-medium flex items-center gap-1">
+                                <FileType2 className="h-3 w-3" /> PDF File
+                              </Badge>
+                            ) : (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img 
+                                src={photoUrl} 
+                                alt="Thumbnail" 
+                                className="h-8 w-8 object-cover rounded border bg-muted cursor-pointer"
+                                onClick={() => setLightbox({ src: photoUrl, title: item.name })}
+                              />
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-xs text-muted-foreground/50">—</span>
+                        )}
+                      </td>
+
+                      {/* Status */}
+                      <td className="px-3 py-2.5">
+                        {user?.role !== "staff" ? (
+                          <Select
+                            value={check.status}
+                            onValueChange={async v => {
+                              const existingCheck = getCheck(item)
+                              const { error: dbError } = await supabase
+                                .from("store_display_checks")
+                                .upsert({
+                                  item_id: item.id,
+                                  branch: currentBranch,
+                                  status: v as "Displayed" | "Missing" | "Needs Replacing",
+                                  photo_url: existingCheck.photo_url,
+                                  photo_key: existingCheck.photo_key,
+                                  last_checked: new Date().toISOString().split("T")[0]
+                                }, { onConflict: "item_id,branch" })
+                              if (dbError) {
+                                console.error("Database update error:", dbError)
+                                toast.error("Failed to update status")
+                              } else {
+                                toast.success("Status updated")
+                                fetchChecks()
+                              }
+                            }}
+                          >
+                            <SelectTrigger className="h-7 w-36 text-xs">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="Displayed">Displayed</SelectItem>
+                              <SelectItem value="Missing">Missing</SelectItem>
+                              <SelectItem value="Needs Replacing">Needs Replacing</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        ) : (
+                          <StatusBadge status={check.status} />
+                        )}
+                      </td>
+
+                      {/* Actions */}
+                      <td className="px-3 py-2.5">
+                        <div className="flex items-center gap-1.5">
+                          {/* Order button */}
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-7 px-2 text-xs gap-1"
+                            onClick={() => setOrderItem({ item, branch: currentBranch })}
+                          >
+                            <ShoppingBag className="h-3 w-3" /> Order
+                          </Button>
+
+                          {/* Photo upload / remove */}
+                          {hasPhoto ? (
+                            <>
+                              <Button 
+                                size="sm" 
+                                variant="outline" 
+                                className="h-7 px-2 text-xs gap-1" 
+                                asChild
+                              >
+                                <a href={photoUrl} target="_blank" rel="noreferrer">
+                                  <Eye className="h-3 w-3" /> View
+                                </a>
+                              </Button>
+                              {user?.role !== "staff" && (
+                                <Button 
+                                  size="sm" 
+                                  variant="ghost" 
+                                  className="h-7 px-2 text-xs text-destructive hover:bg-destructive/10"
+                                  onClick={() => handleRemove(item.id, photoKey)}
+                                >
+                                  Remove
+                                </Button>
+                              )}
+                            </>
+                          ) : (
+                            user?.role !== "staff" && (
+                              <div className="relative">
+                                <Input
+                                  type="file"
+                                  accept="image/*,application/pdf"
+                                  className="hidden"
+                                  id={`upload-${item.id}`}
+                                  disabled={uploadingItemIds[item.id]}
+                                  onChange={async e => {
+                                    const file = e.target.files?.[0]
+                                    if (file) {
+                                      await handleUpload(file, item.id)
+                                    }
+                                  }}
+                                />
+                                <label htmlFor={`upload-${item.id}`} className="cursor-pointer">
+                                  <Button 
+                                    variant="ghost" 
+                                    size="sm" 
+                                    className="h-7 px-2 text-xs gap-1 pointer-events-none" 
+                                    disabled={uploadingItemIds[item.id]}
+                                  >
+                                    {uploadingItemIds[item.id] ? (
+                                      <>
+                                        <Loader2 className="h-3 w-3 animate-spin mr-1" />
+                                        Uploading...
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Upload className="h-3 w-3" />
+                                        Upload Photo
+                                      </>
+                                    )}
+                                  </Button>
+                                </label>
+                              </div>
+                            )
+                          )}
+                        </div>
+                      </td>
+
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       {/* Modals */}
       {lightbox && (
@@ -435,10 +732,74 @@ export default function StoreDisplayPage() {
         open={!!confirmSignoff}
         onOpenChange={o => { if (!o) setConfirmSignoff(null) }}
         title="Monthly Sign-Off"
-        description={`This will mark all ${DISPLAY_ITEMS.length} items as "Displayed" and record today's date. Continue?`}
+        description={`This will mark all ${displayItems.length} items as "Displayed" and record today's date. Continue?`}
         confirmLabel="Sign Off"
         onConfirm={() => confirmSignoff && handleSignoff()}
       />
+
+      {/* Add Display Item Modal */}
+      <Dialog open={addOpen} onOpenChange={setAddOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add New Display Item</DialogTitle>
+            <DialogDescription>Create a new poster or signage requirement for compliance check.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleAddDisplayItem} className="space-y-4">
+            <div className="space-y-2">
+              <label className="text-xs font-semibold">Item Name *</label>
+              <Input
+                placeholder="e.g. Fire Action Notice"
+                value={newItemName}
+                onChange={e => setNewItemName(e.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="text-xs font-semibold">Category *</label>
+              <Select value={newItemCategory} onValueChange={setNewItemCategory}>
+                <SelectTrigger className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Food Safety">Food Safety</SelectItem>
+                  <SelectItem value="Hygiene">Hygiene</SelectItem>
+                  <SelectItem value="Fire Safety">Fire Safety</SelectItem>
+                  <SelectItem value="Safety">Safety</SelectItem>
+                  <SelectItem value="Legal">Legal</SelectItem>
+                  <SelectItem value="Security">Security</SelectItem>
+                  <SelectItem value="Staff">Staff</SelectItem>
+                  <SelectItem value="Cleaning">Cleaning</SelectItem>
+                  <SelectItem value="Operations">Operations</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <label className="text-xs font-semibold">Reference (optional)</label>
+              <Input
+                placeholder="e.g. Ref A.3"
+                value={newItemReference}
+                onChange={e => setNewItemReference(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="text-xs font-semibold">Note / Instruction (optional)</label>
+              <Input
+                placeholder="e.g. Keep in the kitchen area"
+                value={newItemNote}
+                onChange={e => setNewItemNote(e.target.value)}
+              />
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button type="button" variant="outline" size="sm" onClick={() => setAddOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" size="sm">
+                Add Item
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

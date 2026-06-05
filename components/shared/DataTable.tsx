@@ -27,6 +27,9 @@ interface DataTableProps<T extends Record<string, any>> {
 
 type SortDir = "asc" | "desc" | null
 
+import { usePageLoad } from "@/hooks/usePageLoad"
+import { TableSkeleton } from "@/components/shared/TableSkeleton"
+
 export function DataTable<T extends Record<string, any>>({
   data,
   columns,
@@ -40,12 +43,7 @@ export function DataTable<T extends Record<string, any>>({
   const [sortKey, setSortKey] = useState<string | null>(null)
   const [sortDir, setSortDir] = useState<SortDir>(null)
   const [page, setPage]       = useState(1)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    const t = setTimeout(() => setLoading(false), 500)
-    return () => clearTimeout(t)
-  }, [])
+  const loading = usePageLoad(600)
 
   const keys = searchKeys ?? columns.map(c => c.key)
 
@@ -83,21 +81,7 @@ export function DataTable<T extends Record<string, any>>({
   }
 
   if (loading) {
-    return (
-      <div className={cn("space-y-2", className)}>
-        {searchable && <Skeleton className="h-9 w-64" />}
-        <div className="border rounded-lg overflow-hidden">
-          <div className="border-b bg-muted/40 px-4 py-3 flex gap-4">
-            {columns.map(c => <Skeleton key={c.key} className="h-4 flex-1" />)}
-          </div>
-          {[...Array(5)].map((_, i) => (
-            <div key={i} className="px-4 py-3 border-b last:border-0 flex gap-4">
-              {columns.map(c => <Skeleton key={c.key} className="h-4 flex-1" />)}
-            </div>
-          ))}
-        </div>
-      </div>
-    )
+    return <TableSkeleton rows={5} columns={columns.length} />
   }
 
   return (

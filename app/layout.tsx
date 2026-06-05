@@ -29,11 +29,17 @@ export const metadata: Metadata = {
   description: "Multi-branch restaurant management for Ranna Restaurant Group, London",
 }
 
+import { PageLoader } from "@/components/shared/PageLoader"
+import { Suspense } from "react"
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${playfair.variable} ${dmSans.variable} ${dmMono.variable} h-full antialiased`}>
       <body className="h-full bg-background">
-        {children}
+        <Suspense fallback={null}>
+          <PageLoader />
+          {children}
+        </Suspense>
         <Toaster richColors position="top-right" />
       </body>
     </html>
