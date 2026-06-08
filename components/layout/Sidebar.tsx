@@ -23,6 +23,7 @@ interface NavItem {
   icon?: React.ElementType
   children?: NavItem[]
   isComingSoon?: boolean
+  exact?: boolean
 }
 
 const NAV_STAFF: NavItem[] = [
@@ -56,8 +57,8 @@ const NAV_STAFF: NavItem[] = [
     label: "Training",
     icon: GraduationCap,
     children: [
-      { label: "My Training Modules", href: "/training" },
-      { label: "Training Acknowledgement", href: "/training/acknowledgement", isComingSoon: true },
+      { label: "My Training Modules", href: "/training", exact: true },
+      { label: "Training Acknowledgement", href: "/training/acknowledgement" },
     ]
   },
   {
@@ -131,7 +132,7 @@ const NAV_MANAGER: NavItem[] = [
     children: [
       { label: "Staff List", href: "/hr/staff-paperwork" },
       { label: "Forms Inbox", href: "/staff/forms-inbox", isComingSoon: true },
-      { label: "Training Tracker", href: "/training" },
+      { label: "Training Tracker", href: "/training", exact: true },
       { label: "Assign Training", href: "/staff/assign-training", isComingSoon: true },
     ]
   },
@@ -165,54 +166,54 @@ const NAV_MANAGER: NavItem[] = [
   }
 ]
 
-const NAV_OWNER: NavItem[] = [
+const NAV_ADMIN: NavItem[] = [
   { label: "My Dashboard", href: "/dashboard", icon: LayoutDashboard },
   {
     label: "Stores",
     icon: Store,
     children: [
-      { label: "All Stores", href: "/stores/all", isComingSoon: true },
-      { label: "Add / Edit Store", href: "/stores/edit", isComingSoon: true },
-      { label: "New Store Onboarding", href: "/stores/onboarding", isComingSoon: true },
+      { label: "All Store List", href: "/stores/all" },
+      { label: "Manage Store Configuration", href: "/stores/manage" },
+      { label: "New Store Onboarding Checklist", href: "/stores/onboarding" },
     ]
   },
   {
     label: "Document Vault",
     icon: FolderOpen,
     children: [
-      { label: "Upload Documents", href: "/documents" },
-      { label: "Expiry Tracker", href: "/documents/expiry-tracker", isComingSoon: true },
-      { label: "Documents by Store", href: "/documents/by-store", isComingSoon: true },
-      { label: "Documents by Category", href: "/documents/by-category", isComingSoon: true },
+      { label: "Upload Documents", href: "/documents", exact: true },
+      { label: "Expiry Tracker", href: "/documents/expiry-tracker" },
+      { label: "Documents by Store", href: "/documents/by-store" },
+      { label: "Documents by Category", href: "/documents/by-category" },
     ]
   },
   {
     label: "Business Information",
     icon: Briefcase,
     children: [
-      { label: "Company Details", href: "/legal/company-information" },
-      { label: "Lease & Property", href: "/business/lease-property", isComingSoon: true },
-      { label: "Banking & EPOS", href: "/business/banking-epos", isComingSoon: true },
-      { label: "Third Party Platforms", href: "/business/third-party", isComingSoon: true },
-      { label: "Supplier Directory", href: "/legal/supplier-details" },
-      { label: "Vehicle Management", href: "/legal/vehicles" },
-      { label: "Utilities", href: "/legal/utilities-gas" },
-      { label: "Accountant Details", href: "/legal/accountant-details" },
-      { label: "Legal Representation", href: "/business/legal-rep", isComingSoon: true },
-      { label: "Licensing", href: "/legal/licensing" },
-      { label: "Website & Digital", href: "/business/website-digital", isComingSoon: true },
-      { label: "Maintenance Contractors", href: "/legal/maintenance-contractor" },
+      { label: "Company Details", href: "/business/company-details" },
+      { label: "Lease & Property", href: "/business/lease-property" },
+      { label: "Banking & EPOS", href: "/business/banking-epos" },
+      { label: "Third Party Platforms", href: "/business/third-party" },
+      { label: "Supplier Directory", href: "/business/suppliers" },
+      { label: "Vehicle Management", href: "/business/vehicles" },
+      { label: "Utilities", href: "/business/utilities" },
+      { label: "Accountant Details", href: "/business/accountant" },
+      { label: "Legal Representation", href: "/business/legal-rep" },
+      { label: "Licensing", href: "/business/licensing" },
+      { label: "Website & Digital", href: "/business/website-digital" },
+      { label: "Maintenance Contractors", href: "/business/maintenance" },
     ]
   },
   {
     label: "Compliance",
     icon: Shield,
     children: [
-      { label: "Compliance Calendar", href: "/compliance" },
-      { label: "Annual Policy Review", href: "/compliance/annual-policy", isComingSoon: true },
-      { label: "Fire Drill Log", href: "/logs/compliance/fire-drill" },
-      { label: "Cross-Store Status", href: "/compliance/cross-store", isComingSoon: true },
-      { label: "Certificate Renewal Tracker", href: "/compliance/renewal-tracker", isComingSoon: true },
+      { label: "Compliance Calendar", href: "/compliance/calendar" },
+      { label: "Annual Policy Review", href: "/compliance/annual-policy" },
+      { label: "Fire Drill Log", href: "/compliance/fire-drills" },
+      { label: "Cross-Store Status", href: "/compliance/cross-store" },
+      { label: "Certificate Renewal Tracker", href: "/compliance/renewal-tracker" },
     ]
   },
   {
@@ -250,7 +251,7 @@ const NAV_OWNER: NavItem[] = [
     label: "Finance",
     icon: DollarSign,
     children: [
-      { label: "Financial Records", href: "/finance" },
+      { label: "Finance Dashboard", href: "/finance" },
       { label: "Payroll Overview", href: "/finance/payroll", isComingSoon: true },
       { label: "Expense Management", href: "/finance/expense", isComingSoon: true },
       { label: "Financial Reports", href: "/finance/reports", isComingSoon: true },
@@ -269,9 +270,9 @@ const NAV_OWNER: NavItem[] = [
     label: "Training",
     icon: GraduationCap,
     children: [
-      { label: "Training Completion (All Stores)", href: "/training" },
-      { label: "Certified Training Expiry", href: "/training/certified-expiry", isComingSoon: true },
-      { label: "Assign Training", href: "/training/assign", isComingSoon: true },
+      { label: "Training Completion (All Stores)", href: "/training", exact: true },
+      { label: "Certified Training Expiry", href: "/training/certified-expiry" },
+      { label: "Assign Training", href: "/training/assign" },
     ]
   },
   {
@@ -300,9 +301,9 @@ const NAV_OWNER: NavItem[] = [
     label: "My Profile",
     icon: User,
     children: [
-      { label: "Personal Details", href: "/profile/personal", isComingSoon: true },
-      { label: "Login & Security", href: "/profile/security", isComingSoon: true },
-      { label: "Notification Preferences", href: "/profile/notifications", isComingSoon: true },
+      { label: "Personal Details", href: "/profile/personal" },
+      { label: "Login & Security", href: "/profile/security" },
+      { label: "Notification Preferences", href: "/profile/notifications" },
     ]
   }
 ]
@@ -322,7 +323,12 @@ const AccordionContext = createContext<AccordionCtx>({
 })
 
 function isChildActive(item: NavItem, pathname: string): boolean {
-  if (item.href) return pathname.startsWith(item.href.split("?")[0])
+  if (item.href) {
+    const baseHref = item.href.split("?")[0]
+    return item.exact 
+      ? pathname === baseHref
+      : (pathname === baseHref || pathname.startsWith(`${baseHref}/`))
+  }
   return item.children?.some(c => isChildActive(c, pathname)) ?? false
 }
 
@@ -379,7 +385,12 @@ function NavItemRow({
   const { isOpen, toggle } = useContext(AccordionContext)
 
   const path = parentPath ? `${parentPath}/${item.label}` : item.label
-  const active = item.href ? pathname.startsWith(item.href.split("?")[0]) : false
+  const baseHref = item.href?.split("?")[0]
+  const active = baseHref
+    ? item.exact
+      ? pathname === baseHref
+      : (pathname === baseHref || pathname.startsWith(`${baseHref}/`))
+    : false
   const anyChildActive = isChildActive(item, pathname)
   const hasChildren = !!item.children?.length
   const open = isOpen(path)
@@ -451,7 +462,7 @@ function NavItemRow({
   }
 
   // Leaf link
-  const isComingSoon = item.isComingSoon && role !== "owner"
+  const isComingSoon = item.isComingSoon && role !== "admin"
 
   if (isComingSoon) {
     return (
@@ -530,7 +541,7 @@ interface SidebarProps {
 }
 
 export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: SidebarProps) {
-  const { user } = useAuth()
+  const { user, signOut } = useAuth()
   const pathname = usePathname()
   const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false)
   const [role, setRole] = useState<string | null>(null)
@@ -548,7 +559,7 @@ export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: 
       const { data: { user: supabaseUser } } = await supabase.auth.getUser()
       if (supabaseUser) {
         const roleMap: Record<string, string> = {
-          'admin@ranna.co.uk': 'owner',
+          'admin@ranna.co.uk': 'admin',
           'manager@ranna.co.uk': 'manager',
           'staff@ranna.co.uk': 'staff',
         }
@@ -567,13 +578,7 @@ export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: 
   }, [user])
 
   const handleLogout = async () => {
-    const supabase = createClient()
-    await supabase.auth.signOut()
-    localStorage.removeItem('ranna_role')
-    localStorage.removeItem('ranna_user')
-    localStorage.removeItem('ranna_auth')
-    localStorage.removeItem('role')
-    router.push('/login')
+    await signOut()
   }
 
   const currentRole = role || user?.role || null
@@ -584,7 +589,7 @@ export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: 
   }
 
   const navItems = useMemo(() => {
-    if (currentRole === "owner") return NAV_OWNER
+    if (currentRole === "admin") return NAV_ADMIN
     if (currentRole === "manager") return NAV_MANAGER
     return NAV_STAFF
   }, [currentRole])
@@ -613,6 +618,10 @@ export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: 
             if (key === path || key.startsWith(path + "/")) next.delete(key)
           }
         } else {
+          // Close other top-level modules if this is a top-level module
+          if (!path.includes("/")) {
+            next.clear()
+          }
           // Open: add this path + auto-open all descendant groups
           next.add(path)
           for (const dp of collectGroupPaths(item, path)) next.add(dp)
@@ -623,7 +632,7 @@ export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: 
   }
 
   const roleColor: Record<string, string> = {
-    owner:   "bg-emerald-500/20 text-emerald-200",
+    admin:   "bg-emerald-500/20 text-emerald-200",
     manager: "bg-emerald-700/20 text-emerald-400",
     staff:   "bg-slate-500/20 text-slate-300",
   }
@@ -673,22 +682,29 @@ export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: 
           [&::-webkit-scrollbar-track]:bg-transparent
           [&::-webkit-scrollbar-thumb]:bg-slate-700
           [&::-webkit-scrollbar-thumb]:rounded-full">
-          {navItems.map((item) => {
-            const showDivider = item.label === "Finance"
-            return (
-              <div key={item.label}>
-                {showDivider && (
-                  <div className={cn("border-t border-slate-800 my-2", collapsed && !isMobile && "mx-1")} />
-                )}
-                <NavItemRow
-                  item={item}
-                  collapsed={!isMobile && collapsed}
-                  onClose={isMobile ? () => setMobileOpen(false) : undefined}
-                  role={currentRole}
-                />
-              </div>
-            )
-          })}
+          {navItems
+            .filter((item) => {
+              if (item.label === "Finance" && currentRole !== "admin") {
+                return false
+              }
+              return true
+            })
+            .map((item) => {
+              const showDivider = item.label === "Finance"
+              return (
+                <div key={item.label}>
+                  {showDivider && (
+                    <div className={cn("border-t border-slate-800 my-2", collapsed && !isMobile && "mx-1")} />
+                  )}
+                  <NavItemRow
+                    item={item}
+                    collapsed={!isMobile && collapsed}
+                    onClose={isMobile ? () => setMobileOpen(false) : undefined}
+                    role={currentRole}
+                  />
+                </div>
+              )
+            })}
         </nav>
       </AccordionContext.Provider>
 

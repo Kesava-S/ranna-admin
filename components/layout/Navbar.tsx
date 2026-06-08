@@ -22,7 +22,7 @@ interface NavbarProps {
 }
 
 export function Navbar({ onMobileMenuClick }: NavbarProps) {
-  const { user } = useAuth()
+  const { user, signOut } = useAuth()
   const { branches, selectedBranch, setSelectedBranch } = useBranch()
   const { unreadCount } = useNotifications()
   const [notifOpen, setNotifOpen] = useState(false)
@@ -30,13 +30,7 @@ export function Navbar({ onMobileMenuClick }: NavbarProps) {
   const router = useRouter()
 
   const handleLogout = async () => {
-    const supabase = createClient()
-    await supabase.auth.signOut()
-    localStorage.removeItem('ranna_role')
-    localStorage.removeItem('ranna_user')
-    localStorage.removeItem('ranna_auth')
-    localStorage.removeItem('role')
-    router.push('/login')
+    await signOut()
   }
 
   return (
