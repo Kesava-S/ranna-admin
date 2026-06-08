@@ -2,8 +2,9 @@
 
 import { useState, useEffect } from "react"
 import { useFinanceEod } from "@/hooks/useFinanceEod"
-import { useAuth } from "@/hooks/useAuth"
+import { useAuth, normalizeBranch } from "@/hooks/useAuth"
 import { useBranch } from "@/hooks/useBranch"
+import { createClient } from "@/lib/supabase/client"
 import { PageHeader } from "@/components/shared/PageHeader"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -49,12 +50,43 @@ export default function EodReportPage() {
   const [otherInfo, setOtherInfo] = useState("")
 
   useEffect(() => {
-    if (user?.role !== 'admin' && user?.branch) {
-      setSelectedBranch(user.branch)
+    if (!user) return
+
+    if (user.role !== 'admin') {
+      if (user.branch) {
+        // Primary: branch resolved by useAuth
+        setSelectedBranch(user.branch)
+      } else {
+        // Fallback 1: branch stored in localStorage by useAuth
+        try {
+          const stored = localStorage.getItem('ranna_user')
+          if (stored) {
+            const parsed = JSON.parse(stored)
+            const localBranch = normalizeBranch(parsed.branch || null)
+            if (localBranch) {
+              setSelectedBranch(localBranch)
+              return
+            }
+          }
+        } catch {}
+
+        // Fallback 2: fetch directly from Supabase profiles table
+        const fetchBranchFromDB = async () => {
+          const supabase = createClient()
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('branch')
+            .eq('user_id', user.user_id)
+            .single()
+          const resolved = normalizeBranch(profile?.branch || null)
+          if (resolved) setSelectedBranch(resolved)
+        }
+        fetchBranchFromDB()
+      }
     } else if (branches.length > 0 && !selectedBranch) {
       setSelectedBranch(branches[0].name)
     }
-  }, [user, branches])
+  }, [user?.user_id, user?.role, user?.branch, branches])
 
   useEffect(() => {
     if (activeTab === 'history') {

@@ -19,7 +19,7 @@ const roleMap: Record<string, UserRole> = {
   'staff@ranna.co.uk': 'staff',
 }
 
-const normalizeBranch = (branch: string | null) => {
+export const normalizeBranch = (branch: string | null): string | null => {
   if (!branch) return null;
   const bLower = branch.toLowerCase();
   if (bLower.includes("bow")) return "Ranna 1 (BOW)";
@@ -58,10 +58,10 @@ export function useAuth() {
             branch: normalizeBranch(profile?.branch || null)
           }
 
-          // Sync to localStorage
+          // Sync to localStorage — include branch so pages can read it synchronously
           localStorage.setItem('ranna_role', role)
-          localStorage.setItem('ranna_user', JSON.stringify({ email, role, name: authUser.name }))
-          localStorage.setItem('ranna_auth', JSON.stringify({ email, role, name: authUser.name }))
+          localStorage.setItem('ranna_user', JSON.stringify({ email, role, name: authUser.name, branch: authUser.branch }))
+          localStorage.setItem('ranna_auth', JSON.stringify({ email, role, name: authUser.name, branch: authUser.branch }))
           localStorage.setItem('role', role)
 
           setUser(authUser)
@@ -83,7 +83,7 @@ export function useAuth() {
         const supabaseUser = session.user
         const email = supabaseUser.email || ""
         const { data: profile } = await supabase.from('profiles').select('*').eq('user_id', supabaseUser.id).single()
-        
+
         const rawRole = profile?.role || roleMap[email] || 'staff'
         const role = (rawRole === 'owner' ? 'admin' : rawRole) as UserRole
         const authUser: AuthUser = {
@@ -95,8 +95,8 @@ export function useAuth() {
         }
 
         localStorage.setItem('ranna_role', role)
-        localStorage.setItem('ranna_user', JSON.stringify({ email, role, name: authUser.name }))
-        localStorage.setItem('ranna_auth', JSON.stringify({ email, role, name: authUser.name }))
+        localStorage.setItem('ranna_user', JSON.stringify({ email, role, name: authUser.name, branch: authUser.branch }))
+        localStorage.setItem('ranna_auth', JSON.stringify({ email, role, name: authUser.name, branch: authUser.branch }))
         localStorage.setItem('role', role)
 
         setUser(authUser)
