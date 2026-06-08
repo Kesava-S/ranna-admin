@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
-import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
 
 export type UserRole = "admin" | "manager" | "staff"
@@ -36,7 +35,6 @@ const normalizeBranch = (branch: string | null) => {
 export function useAuth() {
   const [user, setUser] = useState<AuthUser | null>(null)
   const [loading, setLoading] = useState(true)
-  const router = useRouter()
 
   useEffect(() => {
     const supabase = createClient()
@@ -50,7 +48,8 @@ export function useAuth() {
           const email = supabaseUser.email || ""
           const { data: profile } = await supabase.from('profiles').select('*').eq('user_id', supabaseUser.id).single()
           
-          const role = profile?.role || roleMap[email] || 'staff'
+          const rawRole = profile?.role || roleMap[email] || 'staff'
+          const role = (rawRole === 'owner' ? 'admin' : rawRole) as UserRole
           const authUser: AuthUser = {
             user_id: supabaseUser.id,
             email,
@@ -85,7 +84,8 @@ export function useAuth() {
         const email = supabaseUser.email || ""
         const { data: profile } = await supabase.from('profiles').select('*').eq('user_id', supabaseUser.id).single()
         
-        const role = profile?.role || roleMap[email] || 'staff'
+        const rawRole = profile?.role || roleMap[email] || 'staff'
+        const role = (rawRole === 'owner' ? 'admin' : rawRole) as UserRole
         const authUser: AuthUser = {
           user_id: supabaseUser.id,
           email,
@@ -113,18 +113,20 @@ export function useAuth() {
   const signOut = useCallback(async () => {
     try {
       const supabase = createClient()
-      await supabase.auth.signOut()
+      // 5-second timeout prevents hanging on slow/unreachable network
+      await Promise.race([
+        supabase.auth.signOut(),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error("signout timeout")), 5000)
+        ),
+      ])
     } catch (err) {
       console.warn("Supabase signout failed, clearing local session anyway", err)
     } finally {
-      // Clear credentials locally
       localStorage.removeItem("ranna_auth")
       localStorage.removeItem("ranna_user")
       localStorage.removeItem("ranna_role")
       localStorage.removeItem("role")
-      document.cookie = `ranna_auth=; path=/; max-age=0`
-      
-      // Deep clean localStorage of any Supabase tokens
       try {
         const keysToRemove: string[] = []
         for (let i = 0; i < localStorage.length; i++) {
@@ -134,34 +136,11 @@ export function useAuth() {
           }
         }
         keysToRemove.forEach(k => localStorage.removeItem(k))
-      } catch (e) {
-        console.error("Failed to clear localStorage keys", e)
-      }
-
-      // Deep clean cookies of any Supabase tokens
-      try {
-        document.cookie.split(";").forEach(cookie => {
-          const eqPos = cookie.indexOf("=")
-          const name = eqPos > -1 ? cookie.substring(0, eqPos).trim() : cookie.trim()
-          if (name.startsWith("sb-") || name.includes("auth-token") || name.includes("supabase")) {
-            document.cookie = `${name}=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT`
-            // Try domain wildcard too
-            document.cookie = `${name}=; path=/; domain=${window.location.hostname}; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT`
-          }
-        })
-      } catch (e) {
-        console.error("Failed to clear cookies", e)
-      }
-      
+      } catch {}
       setUser(null)
-      router.push("/login")
-      
-      // Force a hard reload to clear any residual memory state
-      setTimeout(() => {
-        window.location.href = "/login"
-      }, 100)
+      window.location.href = "/login"
     }
-  }, [router])
+  }, [])
 
   const refresh = useCallback(async () => {
     const supabase = createClient()
@@ -171,7 +150,8 @@ export function useAuth() {
       const email = supabaseUser.email || ""
       const { data: profile } = await supabase.from('profiles').select('*').eq('user_id', supabaseUser.id).single()
       
-      const role = profile?.role || roleMap[email] || 'staff'
+      const rawRole = profile?.role || roleMap[email] || 'staff'
+      const role = (rawRole === 'owner' ? 'admin' : rawRole) as UserRole
       setUser({
         user_id: supabaseUser.id,
         email,

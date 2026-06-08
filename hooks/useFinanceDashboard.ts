@@ -43,7 +43,7 @@ export function useFinanceDashboard(options?: { enabled?: boolean }) {
         .from('finance_eod_reports')
         .select('*')
         .order('report_date', { ascending: false })
-      
+
       if (eodErr) throw eodErr
       setEodReports(eodData || [])
 
@@ -72,7 +72,7 @@ export function useFinanceDashboard(options?: { enabled?: boolean }) {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [supabase])
 
   useEffect(() => {
     if (enabled) {

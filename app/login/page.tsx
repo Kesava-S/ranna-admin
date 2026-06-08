@@ -53,20 +53,21 @@ export default function LoginPage() {
       }
 
       // Step 3: Store in localStorage for sidebar role logic
-      localStorage.setItem('ranna_role', profile.role)
+      const normalizedRole = profile.role === 'owner' ? 'admin' : profile.role
+      localStorage.setItem('ranna_role', normalizedRole)
       localStorage.setItem('ranna_user', JSON.stringify({
         email: data.user.email,
         full_name: profile.full_name,
-        role: profile.role,
+        role: normalizedRole,
         branch: profile.branch
       }))
       // Sync names/meta expected by other pages
       localStorage.setItem('ranna_auth', JSON.stringify({
         email: data.user.email,
-        role: profile.role,
+        role: normalizedRole,
         name: profile.full_name || data.user.email?.split('@')[0] || 'User'
       }))
-      localStorage.setItem('role', profile.role)
+      localStorage.setItem('role', normalizedRole)
       
       router.push('/dashboard')
     } else {
@@ -122,6 +123,7 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    suppressHydrationWarning
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground focus:outline-none"
                   >
                     {showPassword ? (
@@ -144,13 +146,6 @@ export default function LoginPage() {
                 Sign In
               </Button>
             </form>
-
-            <div className="mt-6 p-3 rounded-lg bg-muted text-xs text-muted-foreground space-y-1">
-              <p className="font-semibold">Demo credentials:</p>
-              <p>admin@ranna.co.uk / admin123</p>
-              <p>manager@ranna.co.uk / manager123</p>
-              <p>staff@ranna.co.uk / staff123</p>
-            </div>
           </CardContent>
         </Card>
 

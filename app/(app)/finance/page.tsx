@@ -585,9 +585,6 @@ export default function FinanceDashboardPage() {
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3">
         <RefreshCw className="h-8 w-8 text-primary animate-spin" />
         <p className="text-sm text-muted-foreground font-medium">Verifying authorization...</p>
-        <div id="auth-debug-trace" className="text-[10px] text-muted-foreground font-mono bg-muted p-2 rounded border">
-          Debug - Loading: {authLoading ? "true" : "false"} | User: {user ? user.email : "null"} | Role: {user ? user.role : "none"}
-        </div>
       </div>
     )
   }

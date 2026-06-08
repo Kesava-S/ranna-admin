@@ -11,4 +11,4 @@ export async function getUserProfile(userId: string) {
   return data
 }
 
-export type UserRole = 'owner' | 'manager' | 'staff'
+export type UserRole = 'admin' | 'manager' | 'staff'

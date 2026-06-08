@@ -558,12 +558,14 @@ export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: 
       const supabase = createClient()
       const { data: { user: supabaseUser } } = await supabase.auth.getUser()
       if (supabaseUser) {
+        const { data: profile } = await supabase.from('profiles').select('role').eq('user_id', supabaseUser.id).single()
         const roleMap: Record<string, string> = {
           'admin@ranna.co.uk': 'admin',
           'manager@ranna.co.uk': 'manager',
           'staff@ranna.co.uk': 'staff',
         }
-        const assignedRole = roleMap[supabaseUser.email ?? ''] ?? 'staff'
+        const dbRole = profile?.role || roleMap[supabaseUser.email ?? ''] || 'staff'
+        const assignedRole = dbRole === 'owner' ? 'admin' : dbRole
         const currentRoleInStorage = localStorage.getItem('ranna_role')
         if (currentRoleInStorage !== assignedRole) {
           localStorage.setItem('ranna_role', assignedRole)
@@ -581,7 +583,7 @@ export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: 
     await signOut()
   }
 
-  const currentRole = role || user?.role || null
+  const currentRole = user?.role || role || null
 
   // Set rendering flag for auth proxy
   if (typeof window !== "undefined") {
