@@ -49,6 +49,39 @@ export default function EodReportPage() {
   const [totalCashInTill, setTotalCashInTill] = useState<number | "">("")
   const [otherInfo, setOtherInfo] = useState("")
 
+  // New Form Fields
+  const [tipCard, setTipCard] = useState<number | "">("")
+  const [tipCash, setTipCash] = useState<number | "">("")
+  const [justEatDelivery, setJustEatDelivery] = useState<number | "">("")
+  const [uberDelivery, setUberDelivery] = useState<number | "">("")
+  
+  const [totalRannaStoreOrders, setTotalRannaStoreOrders] = useState<number | "">("")
+  const [totalRannaOnlineOrders, setTotalRannaOnlineOrders] = useState<number | "">("")
+  const [totalJeOrders, setTotalJeOrders] = useState<number | "">("")
+  const [totalUberOrders, setTotalUberOrders] = useState<number | "">("")
+  const [totalDeliverooOrders, setTotalDeliverooOrders] = useState<number | "">("")
+  
+  const [otherCashInBag, setOtherCashInBag] = useState<number | "">("")
+  const [otherCashReason, setOtherCashReason] = useState("")
+  
+  const [discount, setDiscount] = useState<number | "">("")
+  const [loyaltyDiscount, setLoyaltyDiscount] = useState<number | "">("")
+  const [collectionDiscount, setCollectionDiscount] = useState<number | "">("")
+  const [pointersDiscount, setPointersDiscount] = useState<number | "">("")
+  const [voucherDiscount, setVoucherDiscount] = useState<number | "">("")
+  const [charity, setCharity] = useState<number | "">("")
+  const [staffDiscount, setStaffDiscount] = useState<number | "">("")
+  
+  const [totalRefund, setTotalRefund] = useState<number | "">("")
+  const [totalRefundCount, setTotalRefundCount] = useState<number | "">("")
+  const [refundReason, setRefundReason] = useState("")
+  
+  const [cardExpense, setCardExpense] = useState<number | "">("")
+  const [cashTipExpense, setCashTipExpense] = useState<number | "">("")
+  const [expenseSheetCompleted, setExpenseSheetCompleted] = useState<boolean>(false)
+  const [anyOtherLoss, setAnyOtherLoss] = useState<number | "">("")
+  const [lossReason, setLossReason] = useState("")
+
   useEffect(() => {
     if (!user) return
 
@@ -94,15 +127,49 @@ export default function EodReportPage() {
     }
   }, [activeTab, fetchData, user])
 
-  // Calculated Total Sale
+  // Helper to calculate weeks
+  const getWeeksFromDate = (dateStr: string) => {
+    const d = new Date(dateStr)
+    if (isNaN(d.getTime())) return { rannaWeek: "", financeWeek: "" }
+    const target = new Date(d.valueOf())
+    const dayNr = (d.getDay() + 6) % 7
+    target.setDate(target.getDate() - dayNr + 3)
+    const firstThursday = target.valueOf()
+    target.setMonth(0, 1)
+    if (target.getDay() !== 4) {
+      target.setMonth(0, 1 + ((4 - target.getDay()) + 7) % 7)
+    }
+    const weekNum = 1 + Math.ceil((firstThursday - target.valueOf()) / 604800000)
+    const year = d.getFullYear()
+    const weekStr = String(weekNum).padStart(2, '0')
+    return {
+      rannaWeek: `${year}R${weekStr}`,
+      financeWeek: `${year}F${weekStr}`
+    }
+  }
+
+  // Calculated Total Sale (Gross Actual Sale)
   const calculatedTotalSale = [
     rannaCash, rannaCard, onlineCard, onlineCash, 
-    justEatCard, justEatCash, uber, uberRannaDeli, deliveroo
+    justEatCard, justEatCash, justEatDelivery,
+    uber, uberRannaDeli, uberDelivery,
+    deliveroo, otherCashInBag, tipCard, tipCash
   ].reduce((acc: number, val) => acc + (typeof val === 'number' ? val : 0), 0)
 
   // Live Reconciliation Calculations
-  const totalCashSales = (Number(rannaCash) || 0) + (Number(onlineCash) || 0) + (Number(justEatCash) || 0)
-  const totalExpenses = (Number(expenseAmount) || 0) + (Number(otherLoss) || 0)
+  const totalCashSales = 
+    (Number(rannaCash) || 0) + 
+    (Number(onlineCash) || 0) + 
+    (Number(justEatCash) || 0) +
+    (Number(otherCashInBag) || 0) +
+    (Number(tipCash) || 0)
+
+  const totalExpenses = 
+    (Number(expenseAmount) || 0) + 
+    (Number(otherLoss) || 0) +
+    (Number(cashTipExpense) || 0) +
+    (Number(anyOtherLoss) || 0)
+
   const expectedCashInHand = totalCashSales - totalExpenses
   const actualCashEntered = (Number(totalCashInBag) || 0) + (Number(totalCashInTill) || 0)
   const cashVariance = actualCashEntered - expectedCashInHand
@@ -124,6 +191,8 @@ export default function EodReportPage() {
     }
 
     setSubmitting(true)
+    const { rannaWeek, financeWeek } = getWeeksFromDate(reportDate)
+
     try {
       await submitReport({
         branch: selectedBranch,
@@ -147,7 +216,37 @@ export default function EodReportPage() {
         variance: cashVariance,
         status: 'Pending Review',
         other_info: otherInfo,
-        submitted_by: user?.name || "Unknown"
+        submitted_by: user?.name || "Unknown",
+        
+        // New Fields mapping
+        tip_card: Number(tipCard) || 0,
+        tip_cash: Number(tipCash) || 0,
+        just_eat_delivery: Number(justEatDelivery) || 0,
+        uber_delivery: Number(uberDelivery) || 0,
+        total_ranna_store_orders: Number(totalRannaStoreOrders) || 0,
+        total_ranna_online_orders: Number(totalRannaOnlineOrders) || 0,
+        total_je_orders: Number(totalJeOrders) || 0,
+        total_uber_orders: Number(totalUberOrders) || 0,
+        total_deliveroo_orders: Number(totalDeliverooOrders) || 0,
+        other_cash_in_bag: Number(otherCashInBag) || 0,
+        other_cash_reason: otherCashReason,
+        discount: Number(discount) || 0,
+        loyalty_discount: Number(loyaltyDiscount) || 0,
+        collection_discount: Number(collectionDiscount) || 0,
+        pointers_discount: Number(pointersDiscount) || 0,
+        voucher_discount: Number(voucherDiscount) || 0,
+        charity: Number(charity) || 0,
+        staff_discount: Number(staffDiscount) || 0,
+        total_refund: Number(totalRefund) || 0,
+        total_refund_count: Number(totalRefundCount) || 0,
+        refund_reason: refundReason,
+        card_expense: Number(cardExpense) || 0,
+        cash_tip_expense: Number(cashTipExpense) || 0,
+        expense_sheet_completed: expenseSheetCompleted,
+        any_other_loss: Number(anyOtherLoss) || 0,
+        loss_reason: lossReason,
+        ranna_week: rannaWeek,
+        finance_week: financeWeek
       })
       alert("EOD Report submitted successfully!")
       setActiveTab("history")
@@ -176,6 +275,34 @@ export default function EodReportPage() {
     setTotalCashInBag("")
     setTotalCashInTill("")
     setOtherInfo("")
+
+    // Reset new fields
+    setTipCard("")
+    setTipCash("")
+    setJustEatDelivery("")
+    setUberDelivery("")
+    setTotalRannaStoreOrders("")
+    setTotalRannaOnlineOrders("")
+    setTotalJeOrders("")
+    setTotalUberOrders("")
+    setTotalDeliverooOrders("")
+    setOtherCashInBag("")
+    setOtherCashReason("")
+    setDiscount("")
+    setLoyaltyDiscount("")
+    setCollectionDiscount("")
+    setPointersDiscount("")
+    setVoucherDiscount("")
+    setCharity("")
+    setStaffDiscount("")
+    setTotalRefund("")
+    setTotalRefundCount("")
+    setRefundReason("")
+    setCardExpense("")
+    setCashTipExpense("")
+    setExpenseSheetCompleted(false)
+    setAnyOtherLoss("")
+    setLossReason("")
   }
 
   // Branch Specific Field Toggles
@@ -200,8 +327,9 @@ export default function EodReportPage() {
           <form onSubmit={handleSubmit}>
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
               
-              {/* Left Column: Metadata & Core Income */}
+              {/* Left Columns: Core Inputs */}
               <div className="xl:col-span-2 space-y-6">
+                {/* 1. Shift Details */}
                 <Card>
                   <CardHeader className="bg-muted/30 pb-4 border-b">
                     <CardTitle className="text-lg flex items-center gap-2">
@@ -239,6 +367,7 @@ export default function EodReportPage() {
                   </CardContent>
                 </Card>
 
+                {/* 2. Income Sources */}
                 <Card>
                   <CardHeader className="bg-muted/30 pb-4 border-b">
                     <CardTitle className="text-lg flex items-center gap-2">
@@ -276,10 +405,14 @@ export default function EodReportPage() {
                             <Label>Just Eat Card</Label>
                             <Input type="number" step="0.01" value={justEatCard} onChange={e => setJustEatCard(e.target.value ? Number(e.target.value) : "")} />
                           </div>
+                          <div className="space-y-2">
+                            <Label>Just Eat Delivery</Label>
+                            <Input type="number" step="0.01" value={justEatDelivery} onChange={e => setJustEatDelivery(e.target.value ? Number(e.target.value) : "")} />
+                          </div>
                         </>
                       )}
                       <div className="space-y-2">
-                        <Label>Uber</Label>
+                        <Label>Uber Eats Sales</Label>
                         <Input type="number" step="0.01" value={uber} onChange={e => setUber(e.target.value ? Number(e.target.value) : "")} />
                       </div>
                       {showUberDeli && (
@@ -288,12 +421,132 @@ export default function EodReportPage() {
                           <Input type="number" step="0.01" value={uberRannaDeli} onChange={e => setUberRannaDeli(e.target.value ? Number(e.target.value) : "")} />
                         </div>
                       )}
+                      <div className="space-y-2">
+                        <Label>Uber Delivery</Label>
+                        <Input type="number" step="0.01" value={uberDelivery} onChange={e => setUberDelivery(e.target.value ? Number(e.target.value) : "")} />
+                      </div>
                       {showDeliveroo && (
                         <div className="space-y-2">
                           <Label>Deliveroo</Label>
                           <Input type="number" step="0.01" value={deliveroo} onChange={e => setDeliveroo(e.target.value ? Number(e.target.value) : "")} />
                         </div>
                       )}
+                    </div>
+
+                    <div className="pt-4 border-t grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                      <div className="space-y-2">
+                        <Label>TIP Card</Label>
+                        <Input type="number" step="0.01" value={tipCard} onChange={e => setTipCard(e.target.value ? Number(e.target.value) : "")} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>TIP Cash</Label>
+                        <Input type="number" step="0.01" value={tipCash} onChange={e => setTipCash(e.target.value ? Number(e.target.value) : "")} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Other Cash in Bag</Label>
+                        <Input type="number" step="0.01" value={otherCashInBag} onChange={e => setOtherCashInBag(e.target.value ? Number(e.target.value) : "")} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Other Cash Reason</Label>
+                        <Input value={otherCashReason} onChange={e => setOtherCashReason(e.target.value)} placeholder="Reason for other cash" />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* 3. Orders Counts */}
+                <Card>
+                  <CardHeader className="bg-muted/30 pb-4 border-b">
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      <Store className="h-5 w-5 text-primary" /> Shift Order Counts (Counts)
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-6">
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
+                      <div className="space-y-2">
+                        <Label>Ranna Store</Label>
+                        <Input type="number" value={totalRannaStoreOrders} onChange={e => setTotalRannaStoreOrders(e.target.value ? Number(e.target.value) : "")} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Ranna Online</Label>
+                        <Input type="number" value={totalRannaOnlineOrders} onChange={e => setTotalRannaOnlineOrders(e.target.value ? Number(e.target.value) : "")} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Just Eat</Label>
+                        <Input type="number" value={totalJeOrders} onChange={e => setTotalJeOrders(e.target.value ? Number(e.target.value) : "")} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Uber Eats</Label>
+                        <Input type="number" value={totalUberOrders} onChange={e => setTotalUberOrders(e.target.value ? Number(e.target.value) : "")} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Deliveroo</Label>
+                        <Input type="number" value={totalDeliverooOrders} onChange={e => setTotalDeliverooOrders(e.target.value ? Number(e.target.value) : "")} />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* 4. Discounts Section */}
+                <Card>
+                  <CardHeader className="bg-muted/30 pb-4 border-b">
+                    <CardTitle className="text-lg">Discounts Logged (£)</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-6">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4">
+                      <div className="space-y-2">
+                        <Label>General Discount</Label>
+                        <Input type="number" step="0.01" value={discount} onChange={e => setDiscount(e.target.value ? Number(e.target.value) : "")} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Loyalty Discount</Label>
+                        <Input type="number" step="0.01" value={loyaltyDiscount} onChange={e => setLoyaltyDiscount(e.target.value ? Number(e.target.value) : "")} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Collection Discount</Label>
+                        <Input type="number" step="0.01" value={collectionDiscount} onChange={e => setCollectionDiscount(e.target.value ? Number(e.target.value) : "")} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Pointers Discount</Label>
+                        <Input type="number" step="0.01" value={pointersDiscount} onChange={e => setPointersDiscount(e.target.value ? Number(e.target.value) : "")} />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <div className="space-y-2">
+                        <Label>Voucher Discount</Label>
+                        <Input type="number" step="0.01" value={voucherDiscount} onChange={e => setVoucherDiscount(e.target.value ? Number(e.target.value) : "")} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Charity</Label>
+                        <Input type="number" step="0.01" value={charity} onChange={e => setCharity(e.target.value ? Number(e.target.value) : "")} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Staff Discount</Label>
+                        <Input type="number" step="0.01" value={staffDiscount} onChange={e => setStaffDiscount(e.target.value ? Number(e.target.value) : "")} />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* 5. Refunds Section */}
+                <Card>
+                  <CardHeader className="bg-muted/30 pb-4 border-b">
+                    <CardTitle className="text-lg">Refunds & Order Cancellations</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-6">
+                    <div className="grid grid-cols-2 gap-4 mb-4">
+                      <div className="space-y-2">
+                        <Label>Total Refund (£)</Label>
+                        <Input type="number" step="0.01" value={totalRefund} onChange={e => setTotalRefund(e.target.value ? Number(e.target.value) : "")} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Refund/Cancel Order Count</Label>
+                        <Input type="number" value={totalRefundCount} onChange={e => setTotalRefundCount(e.target.value ? Number(e.target.value) : "")} />
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Refund / Cancel Reason</Label>
+                      <Input value={refundReason} onChange={e => setRefundReason(e.target.value)} placeholder="Reason for cancellation/refund" />
                     </div>
                   </CardContent>
                 </Card>
@@ -303,25 +556,64 @@ export default function EodReportPage() {
               <div className="space-y-6">
                 <Card>
                   <CardHeader className="bg-muted/30 pb-4 border-b">
-                    <CardTitle className="text-lg">Expenses & Adjustments</CardTitle>
+                    <CardTitle className="text-lg">Expenses & Shortages</CardTitle>
                   </CardHeader>
                   <CardContent className="p-6 space-y-4">
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label>Cash/Card Expense</Label>
+                        <Label>Cash Expense</Label>
                         <Input type="number" step="0.01" value={expenseAmount} onChange={e => setExpenseAmount(e.target.value ? Number(e.target.value) : "")} />
                       </div>
                       <div className="space-y-2">
-                        <Label>Other Loss (£)</Label>
-                        <Input type="number" step="0.01" value={otherLoss} onChange={e => setOtherLoss(e.target.value ? Number(e.target.value) : "")} />
+                        <Label>Card Expense</Label>
+                        <Input type="number" step="0.01" value={cardExpense} onChange={e => setCardExpense(e.target.value ? Number(e.target.value) : "")} />
                       </div>
                     </div>
                     <div className="space-y-2">
                       <Label>Expense Reason</Label>
                       <Input value={expenseReason} onChange={e => setExpenseReason(e.target.value)} placeholder="e.g. Milk, Supplies" />
                     </div>
+                    <div className="space-y-2 pt-2 border-t">
+                      <Label>Completed Expense Sheet?</Label>
+                      <Select 
+                        value={expenseSheetCompleted ? "yes" : "no"} 
+                        onValueChange={(val) => setExpenseSheetCompleted(val === "yes")}
+                      >
+                        <SelectTrigger className="h-9">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="yes">Yes — Completed & Signed</SelectItem>
+                          <SelectItem value="no">No — Not Completed</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="pt-2 border-t grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Cash Tip Expense</Label>
+                        <Input type="number" step="0.01" value={cashTipExpense} onChange={e => setCashTipExpense(e.target.value ? Number(e.target.value) : "")} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Other Loss (£)</Label>
+                        <Input type="number" step="0.01" value={otherLoss} onChange={e => setOtherLoss(e.target.value ? Number(e.target.value) : "")} />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Any Other Loss</Label>
+                        <Input type="number" step="0.01" value={anyOtherLoss} onChange={e => setAnyOtherLoss(e.target.value ? Number(e.target.value) : "")} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Loss Reason</Label>
+                        <Input value={lossReason} onChange={e => setLossReason(e.target.value)} placeholder="Reason for till shortage" />
+                      </div>
+                    </div>
                   </CardContent>
-                </Card>                <Card className="border-primary/20 bg-primary/5">
+                </Card>
+
+                <Card className="border-primary/20 bg-primary/5">
                   <CardHeader className="pb-4 border-b border-primary/10">
                     <CardTitle className="text-lg flex items-center gap-2">
                       <Calculator className="h-5 w-5 text-primary" /> Reconciliation
@@ -329,7 +621,7 @@ export default function EodReportPage() {
                   </CardHeader>
                   <CardContent className="p-6 space-y-4">
                     <div className="p-4 bg-primary/10 rounded-lg flex justify-between items-center mb-4">
-                      <span className="font-semibold">Calculated Total Sale</span>
+                      <span className="font-semibold">Calculated Gross Sale</span>
                       <span className="text-xl font-bold">£{calculatedTotalSale.toFixed(2)}</span>
                     </div>
 

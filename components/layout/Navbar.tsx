@@ -27,10 +27,16 @@ export function Navbar({ onMobileMenuClick }: NavbarProps) {
   const { unreadCount } = useNotifications()
   const [notifOpen, setNotifOpen] = useState(false)
   const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false)
+  const [isSigningOut, setIsSigningOut] = useState(false)
   const router = useRouter()
 
   const handleLogout = async () => {
-    await signOut()
+    setIsSigningOut(true)
+    try {
+      await signOut()
+    } catch {
+      setIsSigningOut(false)
+    }
   }
 
   return (
@@ -120,6 +126,8 @@ export function Navbar({ onMobileMenuClick }: NavbarProps) {
         title="Confirm Logout"
         description="Are you sure you want to log out of Ranna Admin?"
         confirmLabel="Log Out"
+        loadingLabel="Signing out..."
+        isLoading={isSigningOut}
         destructive
       />
 

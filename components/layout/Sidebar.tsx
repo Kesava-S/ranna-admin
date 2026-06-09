@@ -544,6 +544,7 @@ export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: 
   const { user, signOut } = useAuth()
   const pathname = usePathname()
   const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false)
+  const [isSigningOut, setIsSigningOut] = useState(false)
   const [role, setRole] = useState<string | null>(null)
   const router = useRouter()
 
@@ -580,7 +581,12 @@ export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: 
   }, [user])
 
   const handleLogout = async () => {
-    await signOut()
+    setIsSigningOut(true)
+    try {
+      await signOut()
+    } catch {
+      setIsSigningOut(false)
+    }
   }
 
   const currentRole = user?.role || role || null
@@ -767,6 +773,8 @@ export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: 
         title="Confirm Logout"
         description="Are you sure you want to log out of Ranna Admin?"
         confirmLabel="Log Out"
+        loadingLabel="Signing out..."
+        isLoading={isSigningOut}
         destructive
       />
     </>

@@ -12,6 +12,8 @@ export interface PlatformPayoutRecord {
   settlement_date: string
   notes?: string
   created_at: string
+  settlement_start_date?: string
+  settlement_end_date?: string
 }
 
 export interface FinancialRecordMetadata {

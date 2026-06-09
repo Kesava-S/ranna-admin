@@ -4,6 +4,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import { Loader2 } from "lucide-react"
 
 interface ConfirmDialogProps {
   open: boolean
@@ -11,8 +12,10 @@ interface ConfirmDialogProps {
   title?: string
   description?: string
   confirmLabel?: string
+  loadingLabel?: string
   onConfirm: () => void
   destructive?: boolean
+  isLoading?: boolean
 }
 
 export function ConfirmDialog({
@@ -21,23 +24,33 @@ export function ConfirmDialog({
   title = "Are you sure?",
   description = "This action cannot be undone.",
   confirmLabel = "Confirm",
+  loadingLabel,
   onConfirm,
   destructive = false,
+  isLoading = false,
 }: ConfirmDialogProps) {
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
+    <AlertDialog open={open} onOpenChange={isLoading ? undefined : onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={isLoading}>Cancel</AlertDialogCancel>
           <AlertDialogAction
             onClick={onConfirm}
-            className={destructive ? "bg-destructive text-destructive-foreground hover:bg-destructive/90" : ""}
+            disabled={isLoading}
+            className={destructive ? "bg-destructive text-destructive-foreground hover:bg-destructive/90 disabled:opacity-70" : "disabled:opacity-70"}
           >
-            {confirmLabel}
+            {isLoading ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin mr-2" />
+                {loadingLabel ?? "Please wait..."}
+              </>
+            ) : (
+              confirmLabel
+            )}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

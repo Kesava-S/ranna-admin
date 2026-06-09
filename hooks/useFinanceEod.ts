@@ -32,6 +32,36 @@ export interface FinanceEodRecord {
   status?: string
   variance?: number
   created_at: string
+
+  // New Fields
+  tip_card?: number
+  tip_cash?: number
+  just_eat_delivery?: number
+  uber_delivery?: number
+  total_ranna_store_orders?: number
+  total_ranna_online_orders?: number
+  total_je_orders?: number
+  total_uber_orders?: number
+  total_deliveroo_orders?: number
+  other_cash_in_bag?: number
+  other_cash_reason?: string
+  discount?: number
+  loyalty_discount?: number
+  collection_discount?: number
+  pointers_discount?: number
+  voucher_discount?: number
+  charity?: number
+  staff_discount?: number
+  total_refund?: number
+  total_refund_count?: number
+  refund_reason?: string
+  card_expense?: number
+  cash_tip_expense?: number
+  expense_sheet_completed?: boolean
+  any_other_loss?: number
+  loss_reason?: string
+  ranna_week?: string
+  finance_week?: string
 }
 
 export function useFinanceEod() {
