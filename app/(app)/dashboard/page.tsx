@@ -13,6 +13,7 @@ import { useAuth } from "@/hooks/useAuth"
 import { useBranch } from "@/hooks/useBranch"
 import { useMockData } from "@/hooks/useMockData"
 import { PageHeader } from "@/components/shared/PageHeader"
+import { StaffDashboard } from "./StaffDashboard"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { StatusBadge } from "@/components/shared/StatusBadge"
@@ -46,7 +47,7 @@ const TooltipStyle = {
 import { usePageLoad } from "@/hooks/usePageLoad"
 import { CardSkeleton } from "@/components/shared/CardSkeleton"
 
-export default function DashboardPage() {
+function AdminManagerDashboard() {
   const isLoading = usePageLoad()
   const { user } = useAuth()
   const { selectedBranch } = useBranch()
@@ -404,4 +405,10 @@ export default function DashboardPage() {
       </div>
     </div>
   )
+}
+
+export default function DashboardPage() {
+  const { user } = useAuth()
+  if (user?.role === "staff") return <StaffDashboard name={user?.name} />
+  return <AdminManagerDashboard />
 }
