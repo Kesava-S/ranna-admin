@@ -757,6 +757,7 @@ export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: 
     </aside>
   )
 
+  
   return (
     <>
       <div className="hidden md:flex h-full">{inner()}</div>
